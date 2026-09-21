@@ -32,3 +32,6 @@ go.work.sum
 
 #Local Workspace
 .docker
+
+# Air tmp folder
+tmp/
