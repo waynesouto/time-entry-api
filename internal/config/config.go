@@ -1,26 +1,30 @@
 package config
 
 import (
+	"log"
 	"os"
+
+	"github.com/go-playground/validator/v10"
 )
 
 type Config struct {
-	DatabaseURL string
-	Port        string
-	JwtSecret   string
+	DatabaseURL string `validate:"required"`
+	Port        string `validate:"required"`
+	JwtSecret   string `validate:"required"`
 }
 
+var validate = validator.New()
+
 func Load() Config {
-	return Config{
+	config := Config{
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		Port:        os.Getenv("PORT"),
 		JwtSecret:   os.Getenv("JWT_SECRET"),
 	}
-}
 
-func (c Config) HTTPAddr() string {
-	if c.Port == "" {
-		return ":8080"
+	if err := validate.Struct(config); err != nil {
+		log.Fatalln(err.Error())
 	}
-	return c.Port
+
+	return config
 }

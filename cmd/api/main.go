@@ -31,7 +31,7 @@ func main() {
 	}()
 
 	r := httptransport.NewRouter(db, cfg)
-	server := httpserver.New(r, cfg.HTTPAddr())
+	server := httpserver.New(r, cfg.Port)
 
 	if err := server.Run(); err != nil {
 		log.Fatalf("failed to start application: %v", err)
