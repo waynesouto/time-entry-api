@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/waynesouto/chronos/internal/application/permission"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
 	"github.com/waynesouto/chronos/internal/shared/httpresponse"
@@ -19,22 +20,31 @@ type UserService interface {
 	FindAll(ctx context.Context) ([]user.User, error)
 }
 
+type UserPermissionService interface {
+	Set(ctx context.Context, callerID, targetID uuid.UUID, input permission.SetUserPermissionsInput) ([]permission.Grant, error)
+}
+
 type UserHandler struct {
-	service UserService
+	service               UserService
+	userPermissionService UserPermissionService
 }
 
-func NewUserHandler(service UserService) *UserHandler {
-	return &UserHandler{service: service}
+func NewUserHandler(service UserService, userPermissionService UserPermissionService) *UserHandler {
+	return &UserHandler{
+		service:               service,
+		userPermissionService: userPermissionService,
+	}
 }
 
-func (h *UserHandler) RegisterRoutes(r *gin.RouterGroup, authMiddleware gin.HandlerFunc) {
+func (h *UserHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.Guard) {
 	g := r.Group("/users")
 	{
-		g.POST("/", authMiddleware, h.Create)
-		g.GET("/", authMiddleware, h.List)
-		g.GET("/:id", authMiddleware, h.FindByID)
-		g.GET("/me", authMiddleware, middlewares.WithAuth(h.Me))
-		g.PATCH("/me", authMiddleware, middlewares.WithAuth(h.Update))
+		g.POST("/", guard.Can(permission.UserCreate), h.Create)
+		g.GET("/", guard.Can(permission.UserList), h.List)
+		g.GET("/:id", guard.Can(permission.UserRead), h.FindByID)
+		g.GET("/me", guard.Auth(), middlewares.WithAuth(h.Me))
+		g.PATCH("/me", guard.Auth(), middlewares.WithAuth(h.Update))
+		g.PUT("/:id/permissions", guard.Can(permission.Manage), middlewares.WithAuth(h.SetPermissions))
 	}
 }
 
@@ -102,4 +112,25 @@ func (h *UserHandler) List(ctx *gin.Context) {
 	}
 
 	httpresponse.Success(ctx, http.StatusOK, users)
+}
+
+func (h *UserHandler) SetPermissions(ctx *gin.Context, userID uuid.UUID) {
+	targetID, err := uuid.Parse(ctx.Param("id"))
+	if err != nil {
+		httpresponse.Error(ctx, apperror.BadRequest("invalid id"))
+		return
+	}
+
+	var input permission.SetUserPermissionsInput
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		httpresponse.Error(ctx, apperror.BadRequest("invalid json body"))
+		return
+	}
+
+	u, err := h.userPermissionService.Set(ctx, userID, targetID, input)
+	if err != nil {
+		httpresponse.Error(ctx, err)
+		return
+	}
+	httpresponse.Success(ctx, http.StatusOK, u)
 }

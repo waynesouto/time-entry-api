@@ -18,9 +18,7 @@ func Success(c *gin.Context, status int, data any) {
 }
 
 func Error(c *gin.Context, err error) {
-	var appErr *apperror.AppError
-
-	if errors.As(err, &appErr) {
+	if appErr, ok := errors.AsType[*apperror.AppError](err); ok {
 		c.JSON(appErr.StatusCode, Envelope{Process: "error", Body: appErr.Message})
 		return
 	}

@@ -51,7 +51,5 @@ func Authenticate(secret string) gin.HandlerFunc {
 
 			ctx.Set("userID", userID)
 		}
-
-		ctx.Next()
 	}
 }
