@@ -28,6 +28,8 @@ func NewRouter(db *gorm.DB, config config.Config) *gin.Engine {
 
 	// middlewares
 	guard := middlewares.NewGuard(config.JwtSecret, userPermissionRepo)
+	rateLimit := middlewares.NewRateLimiter()
+	r.Use(rateLimit.Middleware())
 
 	// routes
 	api := r.Group("")
