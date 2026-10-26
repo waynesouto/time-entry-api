@@ -13,4 +13,5 @@ func Forbidden(msg string) *AppError        { return &AppError{StatusCode: 403, 
 func NotFound(msg string) *AppError         { return &AppError{StatusCode: 404, Message: msg} }
 func MethodNotAllowed(msg string) *AppError { return &AppError{StatusCode: 405, Message: msg} }
 func Conflict(msg string) *AppError         { return &AppError{StatusCode: 409, Message: msg} }
+func TooManyRequests(msg string) *AppError  { return &AppError{StatusCode: 429, Message: msg} }
 func Internal(msg string) *AppError         { return &AppError{StatusCode: 500, Message: msg} }
