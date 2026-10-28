@@ -24,5 +24,6 @@ type Service interface {
 }
 
 type UpdateFields struct {
-	Name *string
+	Name         *string
+	DailyMinutes *int
 }

@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN daily_minutes INT NOT NULL DEFAULT 480;
