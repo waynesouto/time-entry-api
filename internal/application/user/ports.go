@@ -8,10 +8,11 @@ import (
 
 type Repository interface {
 	Create(ctx context.Context, u *User) error
-	Update(ctx context.Context, id uuid.UUID, fields map[string]any) (*User, error)
+	Update(ctx context.Context, id uuid.UUID, fields UpdateFields) (*User, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*User, error)
 	FindByEmail(ctx context.Context, email string) (*User, error)
 	FindAll(ctx context.Context) ([]User, error)
+	Delete(ctx context.Context, id uuid.UUID) error
 }
 
 type Service interface {
@@ -19,4 +20,9 @@ type Service interface {
 	Update(ctx context.Context, id uuid.UUID, input UpdateUserInput) (*User, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*User, error)
 	FindAll(ctx context.Context) ([]User, error)
+	Delete(ctx context.Context, id uuid.UUID) error
+}
+
+type UpdateFields struct {
+	Name *string
 }

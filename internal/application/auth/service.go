@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/go-playground/validator/v10"
@@ -28,9 +29,12 @@ func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*R
 		return nil, apperror.BadRequest(err.Error())
 	}
 
-	exists, _ := s.userRepository.FindByEmail(ctx, input.Email)
-	if exists != nil {
+	existing, err := s.userRepository.FindByEmail(ctx, input.Email)
+	if err == nil && existing != nil {
 		return nil, apperror.Conflict("email already in use")
+	}
+	if err != nil && !errors.Is(err, user.ErrNotFound) {
+		return nil, apperror.Internal("failed to check user email")
 	}
 
 	hash, err := hashPassword(input.Password)
@@ -44,6 +48,10 @@ func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*R
 		PasswordHash: hash,
 	}
 	if err := s.userRepository.Create(ctx, u); err != nil {
+		if errors.Is(err, user.ErrEmailAlreadyInUse) {
+			return nil, apperror.Conflict("email already in use")
+		}
+
 		return nil, apperror.Internal("failed to create user")
 	}
 
@@ -93,21 +101,4 @@ func hashPassword(password string) (string, error) {
 func checkPasswordHash(password, hash string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 	return err == nil
-}
-
-type RegisterUserInput struct {
-	Name     string `json:"name" validate:"required,min=2"`
-	Email    string `json:"email" validate:"required,email"`
-	Password string `json:"password" validate:"required,min=6"`
-}
-type RegisterUserResult struct {
-	AccessToken string `json:"accessToken"`
-}
-
-type LoginUserInput struct {
-	Email    string `json:"email" validate:"required,email"`
-	Password string `json:"password" validate:"required,min=6"`
-}
-type LoginUserResult struct {
-	AccessToken string `json:"accessToken"`
 }

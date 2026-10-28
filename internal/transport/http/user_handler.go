@@ -1,7 +1,6 @@
 package http
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -13,38 +12,32 @@ import (
 	"github.com/waynesouto/chronos/internal/transport/http/middlewares"
 )
 
-type UserService interface {
-	Create(ctx context.Context, input user.CreateUserInput) (*user.User, error)
-	Update(ctx context.Context, id uuid.UUID, input user.UpdateUserInput) (*user.User, error)
-	FindByID(ctx context.Context, id uuid.UUID) (*user.User, error)
-	FindAll(ctx context.Context) ([]user.User, error)
-}
-
-type UserPermissionService interface {
-	Set(ctx context.Context, callerID, targetID uuid.UUID, input permission.SetUserPermissionsInput) ([]permission.Grant, error)
-}
-
 type UserHandler struct {
-	service               UserService
-	userPermissionService UserPermissionService
+	service           user.Service
+	permissionService permission.Service
 }
 
-func NewUserHandler(service UserService, userPermissionService UserPermissionService) *UserHandler {
+func NewUserHandler(
+	service user.Service,
+	permissionService permission.Service,
+) *UserHandler {
 	return &UserHandler{
-		service:               service,
-		userPermissionService: userPermissionService,
+		service:           service,
+		permissionService: permissionService,
 	}
 }
 
 func (h *UserHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.Guard) {
 	g := r.Group("/users")
 	{
-		g.POST("/", guard.Can(permission.UserCreate), h.Create)
-		g.GET("/", guard.Can(permission.UserList), h.List)
-		g.GET("/:id", guard.Can(permission.UserRead), h.FindByID)
+		g.POST("", guard.Auth(), guard.Can(permission.UserCreate), h.Create)
+		g.GET("", guard.Auth(), guard.Can(permission.UserRead), h.List)
+		g.GET("/:id", guard.Auth(), guard.Can(permission.UserRead), h.FindByID)
 		g.GET("/me", guard.Auth(), middlewares.WithAuth(h.Me))
 		g.PATCH("/me", guard.Auth(), middlewares.WithAuth(h.Update))
+		g.DELETE("/me", guard.Auth(), middlewares.WithAuth(h.DeleteMe))
 		g.PUT("/:id/permissions", guard.Can(permission.Manage), middlewares.WithAuth(h.SetPermissions))
+		g.DELETE("/:id", guard.Auth(), guard.Can(permission.UserDelete), h.Delete)
 	}
 }
 
@@ -127,10 +120,34 @@ func (h *UserHandler) SetPermissions(ctx *gin.Context, userID uuid.UUID) {
 		return
 	}
 
-	u, err := h.userPermissionService.Set(ctx, userID, targetID, input)
+	u, err := h.permissionService.Set(ctx, userID, targetID, input)
 	if err != nil {
 		httpresponse.Error(ctx, err)
 		return
 	}
 	httpresponse.Success(ctx, http.StatusOK, u)
+}
+
+func (h *UserHandler) DeleteMe(ctx *gin.Context, userID uuid.UUID) {
+	if err := h.service.Delete(ctx, userID); err != nil {
+		httpresponse.Error(ctx, err)
+		return
+	}
+
+	httpresponse.NoContent(ctx)
+}
+
+func (h *UserHandler) Delete(ctx *gin.Context) {
+	id, err := uuid.Parse(ctx.Param("id"))
+	if err != nil {
+		httpresponse.Error(ctx, apperror.BadRequest("invalid id"))
+		return
+	}
+
+	if err := h.service.Delete(ctx, id); err != nil {
+		httpresponse.Error(ctx, err)
+		return
+	}
+
+	httpresponse.NoContent(ctx)
 }

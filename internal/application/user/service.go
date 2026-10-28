@@ -7,7 +7,6 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
-	"gorm.io/gorm"
 )
 
 var validate = validator.New()
@@ -25,9 +24,12 @@ func (s *ServiceImpl) Create(ctx context.Context, input CreateUserInput) (*User,
 		return nil, apperror.BadRequest(err.Error())
 	}
 
-	exists, _ := s.repo.FindByEmail(ctx, input.Email)
-	if exists != nil {
+	existing, err := s.repo.FindByEmail(ctx, input.Email)
+	if err == nil && existing != nil {
 		return nil, apperror.Conflict("email already in use")
+	}
+	if err != nil && !errors.Is(err, ErrNotFound) {
+		return nil, apperror.Internal("failed to check user email")
 	}
 
 	u := &User{
@@ -35,6 +37,10 @@ func (s *ServiceImpl) Create(ctx context.Context, input CreateUserInput) (*User,
 		Email: input.Email,
 	}
 	if err := s.repo.Create(ctx, u); err != nil {
+		if errors.Is(err, ErrEmailAlreadyInUse) {
+			return nil, apperror.Conflict("email already in use")
+		}
+
 		return nil, apperror.Internal("failed to create user")
 	}
 	return u, nil
@@ -48,27 +54,25 @@ func (s *ServiceImpl) Update(ctx context.Context, id uuid.UUID, input UpdateUser
 		return nil, apperror.BadRequest(err.Error())
 	}
 
-	fields := map[string]any{}
-	if input.Name != nil {
-		fields["name"] = *input.Name
+	if _, err := s.FindByID(ctx, id); err != nil {
+		return nil, err
 	}
 
-	updated, err := s.repo.Update(ctx, id, fields)
+	updated, err := s.repo.Update(ctx, id, input.Fields())
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, ErrNotFound) {
 			return nil, apperror.NotFound("user not found")
 		}
 		return nil, apperror.Internal("failed to update user")
 	}
 
 	return updated, nil
-
 }
 
 func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*User, error) {
 	u, err := s.repo.FindByID(ctx, id)
 	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
+		if errors.Is(err, ErrNotFound) {
 			return nil, apperror.NotFound("user not found")
 		}
 		return nil, apperror.Internal("failed to fetch user")
@@ -84,15 +88,14 @@ func (s *ServiceImpl) FindAll(ctx context.Context) ([]User, error) {
 	return users, nil
 }
 
-type CreateUserInput struct {
-	Name  string `json:"name" validate:"required,min=2"`
-	Email string `json:"email" validate:"required,email"`
-}
+func (s *ServiceImpl) Delete(ctx context.Context, id uuid.UUID) error {
+	if _, err := s.FindByID(ctx, id); err != nil {
+		return err
+	}
 
-type UpdateUserInput struct {
-	Name *string `json:"name" validate:"omitempty,min=2"`
-}
+	if err := s.repo.Delete(ctx, id); err != nil {
+		return apperror.Internal("error to delete user")
+	}
 
-func (i UpdateUserInput) isEmpty() bool {
-	return i.Name == nil
+	return nil
 }

@@ -1,7 +1,6 @@
 package http
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -10,16 +9,11 @@ import (
 	"github.com/waynesouto/chronos/internal/shared/httpresponse"
 )
 
-type AuthService interface {
-	Register(ctx context.Context, input auth.RegisterUserInput) (*auth.RegisterUserResult, error)
-	Login(ctx context.Context, input auth.LoginUserInput) (*auth.LoginUserResult, error)
-}
-
 type AuthHandler struct {
-	service AuthService
+	service auth.Service
 }
 
-func NewAuthHandler(service AuthService) *AuthHandler {
+func NewAuthHandler(service auth.Service) *AuthHandler {
 	return &AuthHandler{service: service}
 }
 
