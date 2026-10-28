@@ -31,7 +31,7 @@ func Authenticate(secret string) gin.HandlerFunc {
 			return []byte(secret), nil
 		})
 		if err != nil || !token.Valid {
-			httpresponse.Error(ctx, apperror.Unauthorized("Authorization header is required"))
+			httpresponse.Error(ctx, apperror.Unauthorized("invalid token"))
 			ctx.Abort()
 			return
 		}
