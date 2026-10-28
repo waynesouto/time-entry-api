@@ -23,7 +23,7 @@ func NewRouter(db *gorm.DB, config config.Config) *gin.Engine {
 	userPermissionRepo := postgresAdapter.NewUserPermissionRepository(db)
 	projectRepo := postgresAdapter.NewProjectRepository(db)
 	userService := user.NewService(userRepo)
-	permissionService := permission.NewService(userPermissionRepo)
+	permissionService := permission.NewService(userPermissionRepo, userService)
 	userHandler := NewUserHandler(userService, permissionService)
 	authService := auth.NewService(userRepo, config.JwtSecret)
 	authHandler := NewAuthHandler(authService)

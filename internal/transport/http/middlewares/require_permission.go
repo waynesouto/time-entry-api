@@ -11,7 +11,7 @@ import (
 )
 
 type PermissionChecker interface {
-	Has(ctx context.Context, userID uuid.UUID, p permission.Permission, resourceID *uuid.UUID) (bool, error)
+	Has(ctx context.Context, userID uuid.UUID, p permission.Permission, projectID *uuid.UUID) (bool, error)
 }
 
 func RequirePermission(checker PermissionChecker, p permission.Permission) gin.HandlerFunc {

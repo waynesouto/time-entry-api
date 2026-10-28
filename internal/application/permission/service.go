@@ -5,22 +5,30 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
+	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
 )
 
 var validate = validator.New()
 
 type ServiceImpl struct {
-	repo Repository
+	repo        Repository
+	userService user.Service
 }
 
-func NewService(repo Repository) *ServiceImpl {
-	return &ServiceImpl{repo: repo}
+func NewService(repo Repository, userService user.Service) *ServiceImpl {
+	return &ServiceImpl{
+		repo:        repo,
+		userService: userService,
+	}
 }
 
 func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, input SetUserPermissionsInput) ([]Grant, error) {
 	if err := validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
+	}
+	if _, err := s.userService.FindByID(ctx, targetID); err != nil {
+		return nil, err
 	}
 
 	seen := make(map[string]struct{}, len(input.Permissions))
