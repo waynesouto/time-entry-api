@@ -5,6 +5,7 @@ import (
 	postgresAdapter "github.com/waynesouto/chronos/internal/adapters/postgres"
 	"github.com/waynesouto/chronos/internal/application/auth"
 	"github.com/waynesouto/chronos/internal/application/permission"
+	"github.com/waynesouto/chronos/internal/application/project"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/config"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
@@ -20,11 +21,14 @@ func NewRouter(db *gorm.DB, config config.Config) *gin.Engine {
 	// handlers
 	userRepo := postgresAdapter.NewUserRepository(db)
 	userPermissionRepo := postgresAdapter.NewUserPermissionRepository(db)
+	projectRepo := postgresAdapter.NewProjectRepository(db)
 	userService := user.NewService(userRepo)
-	userPermissionService := permission.NewService(userPermissionRepo)
-	userHandler := NewUserHandler(userService, userPermissionService)
+	permissionService := permission.NewService(userPermissionRepo)
+	userHandler := NewUserHandler(userService, permissionService)
 	authService := auth.NewService(userRepo, config.JwtSecret)
 	authHandler := NewAuthHandler(authService)
+	projectService := project.NewService(projectRepo)
+	projectHandler := NewProjectHandler(projectService, permissionService)
 
 	// middlewares
 	guard := middlewares.NewGuard(config.JwtSecret, userPermissionRepo)
@@ -36,6 +40,7 @@ func NewRouter(db *gorm.DB, config config.Config) *gin.Engine {
 	{
 		authHandler.RegisterRoutes(api)
 		userHandler.RegisterRoutes(api, guard)
+		projectHandler.RegisterRoutes(api, guard)
 	}
 
 	// utils

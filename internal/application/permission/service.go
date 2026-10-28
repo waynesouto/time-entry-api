@@ -52,13 +52,9 @@ func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, inp
 
 func hasGlobal(grants []Grant, p Permission) bool {
 	for _, g := range grants {
-		if g.Permission == p && g.ResourceID == nil {
+		if g.Permission == p && g.ProjectID == nil {
 			return true
 		}
 	}
 	return false
-}
-
-type SetUserPermissionsInput struct {
-	Permissions []Grant `json:"permissions" validate:"required,dive"`
 }

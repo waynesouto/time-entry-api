@@ -5,8 +5,13 @@ type Permission string
 const (
 	UserCreate Permission = "user.create"
 	UserRead   Permission = "user.read"
-	UserList   Permission = "user.list"
-	Manage     Permission = "permission.manage"
+	UserDelete Permission = "user.delete"
+
+	Manage Permission = "permission.manage"
+
+	ProjectCreate Permission = "project.create"
+	ProjectRead   Permission = "project.read"
+	ProjectDelete Permission = "project.delete"
 )
 
 type definition struct {
@@ -14,10 +19,13 @@ type definition struct {
 }
 
 var permissionDefs = map[Permission]definition{
-	UserCreate: {RequiresResource: false},
-	UserRead:   {RequiresResource: false},
-	UserList:   {RequiresResource: false},
-	Manage:     {RequiresResource: false},
+	UserCreate:    {RequiresResource: false},
+	UserRead:      {RequiresResource: false},
+	UserDelete:    {RequiresResource: false},
+	Manage:        {RequiresResource: false},
+	ProjectCreate: {RequiresResource: false},
+	ProjectRead:   {RequiresResource: false},
+	ProjectDelete: {RequiresResource: false},
 }
 
 func (p Permission) IsValid() bool {

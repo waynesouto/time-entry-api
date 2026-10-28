@@ -7,6 +7,10 @@ import (
 )
 
 type Repository interface {
-	Has(ctx context.Context, userID uuid.UUID, p Permission, resourceID *uuid.UUID) (bool, error)
+	Has(ctx context.Context, userID uuid.UUID, p Permission, projectID *uuid.UUID) (bool, error)
 	Replace(ctx context.Context, userID uuid.UUID, desired []Grant) error
+}
+
+type Service interface {
+	Set(ctx context.Context, callerID, targetID uuid.UUID, input SetUserPermissionsInput) ([]Grant, error)
 }
