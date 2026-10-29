@@ -18,16 +18,16 @@ func NewUserPermissionRepository(db *gorm.DB) *UserPermissionRepository {
 }
 
 func (r *UserPermissionRepository) Has(ctx context.Context, userID uuid.UUID, p permission.Permission, projectID *uuid.UUID) (bool, error) {
-	q := r.db.WithContext(ctx).Model(&permission.UserPermission{}).Where("user_id = ? AND permission = ?", userID, p)
+	q := gorm.G[permission.UserPermission](r.db).Where("user_id = ? AND permission = ?", userID, p)
 
 	if projectID != nil {
-		q = q.Where("(project_id IS NULL OR project_id = ?)", projectID)
+		q = q.Where("(project_id IS NULL OR project_id = ?)", *projectID)
 	} else {
 		q = q.Where("project_id IS NULL")
 	}
 
-	var count int64
-	if err := q.Limit(1).Count(&count).Error; err != nil {
+	count, err := q.Count(ctx, "*")
+	if err != nil {
 		return false, err
 	}
 

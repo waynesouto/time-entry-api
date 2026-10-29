@@ -20,7 +20,7 @@ func NewProjectRepository(db *gorm.DB) *ProjectRepository {
 }
 
 func (r *ProjectRepository) Create(ctx context.Context, p *project.Project) error {
-	err := r.db.WithContext(ctx).Create(p).Error
+	err := gorm.G[project.Project](r.db).Create(ctx, p)
 	return r.mapErrors(err)
 }
 
@@ -48,24 +48,23 @@ func (r *ProjectRepository) Update(
 }
 
 func (r *ProjectRepository) FindByID(ctx context.Context, id uuid.UUID) (*project.Project, error) {
-	var p project.Project
-	if err := r.db.WithContext(ctx).First(&p, id).Error; err != nil {
+	project, err := gorm.G[project.Project](r.db).Where("id = ?", id).First(ctx)
+	if err != nil {
 		return nil, r.mapErrors(err)
 	}
-	return &p, nil
+	return &project, nil
 }
 
 func (r *ProjectRepository) FindAll(ctx context.Context) ([]project.Project, error) {
-	var projects []project.Project
-	if err := r.db.WithContext(ctx).Find(&projects).Error; err != nil {
+	projects, err := gorm.G[project.Project](r.db).Find(ctx)
+	if err != nil {
 		return nil, r.mapErrors(err)
 	}
 	return projects, nil
 }
 
 func (r *ProjectRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	var p project.Project
-	err := r.db.WithContext(ctx).Delete(&p, "id = ?", id).Error
+	_, err := gorm.G[project.Project](r.db).Where("id = ?", id).Delete(ctx)
 	return r.mapErrors(err)
 }
 

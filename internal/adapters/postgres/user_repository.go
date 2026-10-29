@@ -20,7 +20,7 @@ func NewUserRepository(db *gorm.DB) *UserRepository {
 }
 
 func (r *UserRepository) Create(ctx context.Context, u *user.User) error {
-	err := r.db.WithContext(ctx).Create(u).Error
+	err := gorm.G[user.User](r.db).Create(ctx, u)
 	return r.mapErrors(err)
 }
 
@@ -48,32 +48,31 @@ func (r *UserRepository) Update(
 }
 
 func (r *UserRepository) FindByID(ctx context.Context, id uuid.UUID) (*user.User, error) {
-	var u user.User
-	if err := r.db.WithContext(ctx).First(&u, id).Error; err != nil {
+	user, err := gorm.G[user.User](r.db).Where("id = ?", id).First(ctx)
+	if err != nil {
 		return nil, r.mapErrors(err)
 	}
-	return &u, nil
+	return &user, nil
 }
 
 func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*user.User, error) {
-	var u user.User
-	if err := r.db.WithContext(ctx).Where("email = ?", email).First(&u).Error; err != nil {
+	user, err := gorm.G[user.User](r.db).Where("email = ?", email).First(ctx)
+	if err != nil {
 		return nil, r.mapErrors(err)
 	}
-	return &u, nil
+	return &user, nil
 }
 
 func (r *UserRepository) FindAll(ctx context.Context) ([]user.User, error) {
-	var users []user.User
-	if err := r.db.WithContext(ctx).Find(&users).Error; err != nil {
+	users, err := gorm.G[user.User](r.db).Find(ctx)
+	if err != nil {
 		return nil, r.mapErrors(err)
 	}
 	return users, nil
 }
 
 func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	var u user.User
-	err := r.db.WithContext(ctx).Delete(&u, "id = ?", id).Error
+	_, err := gorm.G[user.User](r.db).Where("id = ?", id).Delete(ctx)
 	return r.mapErrors(err)
 }
 
