@@ -70,7 +70,7 @@ func (h *ProjectHandler) Update(ctx *gin.Context) {
 		httpresponse.Error(ctx, err)
 		return
 	}
-	httpresponse.Success(ctx, http.StatusCreated, p)
+	httpresponse.Success(ctx, http.StatusOK, p)
 }
 
 func (h *ProjectHandler) FindByID(ctx *gin.Context) {
