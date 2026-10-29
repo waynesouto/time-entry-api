@@ -30,14 +30,14 @@ func NewUserHandler(
 func (h *UserHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.Guard) {
 	g := r.Group("/users")
 	{
-		g.POST("", guard.Auth(), guard.Can(permission.UserCreate), h.Create)
-		g.GET("", guard.Auth(), guard.Can(permission.UserRead), h.List)
-		g.GET("/:id", guard.Auth(), guard.Can(permission.UserRead), h.FindByID)
+		g.POST("", guard.Can(permission.UserCreate), h.Create)
+		g.GET("", guard.Can(permission.UserRead), h.List)
+		g.GET("/:id", guard.Can(permission.UserRead), h.FindByID)
 		g.GET("/me", guard.Auth(), middlewares.WithAuth(h.Me))
 		g.PATCH("/me", guard.Auth(), middlewares.WithAuth(h.Update))
 		g.DELETE("/me", guard.Auth(), middlewares.WithAuth(h.DeleteMe))
 		g.PUT("/:id/permissions", guard.Can(permission.Manage), middlewares.WithAuth(h.SetPermissions))
-		g.DELETE("/:id", guard.Auth(), guard.Can(permission.UserDelete), h.Delete)
+		g.DELETE("/:id", guard.Can(permission.UserDelete), h.Delete)
 	}
 }
 

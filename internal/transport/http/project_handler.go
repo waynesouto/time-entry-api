@@ -30,11 +30,11 @@ func NewProjectHandler(
 func (h *ProjectHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.Guard) {
 	g := r.Group("/projects")
 	{
-		g.POST("", guard.Auth(), guard.Can(permission.ProjectCreate), h.Create)
-		g.GET("", guard.Auth(), guard.Can(permission.ProjectRead), h.List)
-		g.GET("/:id", guard.Auth(), guard.Can(permission.ProjectRead), h.FindByID)
-		g.PATCH("/:id", guard.Auth(), guard.Can(permission.ProjectCreate), h.Update)
-		g.DELETE("/:id", guard.Auth(), guard.Can(permission.ProjectDelete), h.Delete)
+		g.POST("", guard.Can(permission.ProjectCreate), h.Create)
+		g.GET("", guard.Can(permission.ProjectRead), h.List)
+		g.GET("/:id", guard.Can(permission.ProjectRead), h.FindByID)
+		g.PATCH("/:id", guard.Can(permission.ProjectCreate), h.Update)
+		g.DELETE("/:id", guard.Can(permission.ProjectDelete), h.Delete)
 	}
 }
 
