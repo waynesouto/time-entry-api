@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/dto"
 	"github.com/waynesouto/chronos/internal/shared/validation"
 )
 
@@ -78,12 +79,17 @@ func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*User, error)
 	return u, nil
 }
 
-func (s *ServiceImpl) FindAll(ctx context.Context) ([]User, error) {
-	users, err := s.repo.FindAll(ctx)
-	if err != nil {
-		return nil, apperror.Internal("failed to fetch users")
+func (s *ServiceImpl) List(ctx context.Context, input ListUsersInput) (dto.Page[User], error) {
+	if err := validation.Validate.Struct(input); err != nil {
+		return dto.Page[User]{}, apperror.BadRequest(err.Error())
 	}
-	return users, nil
+
+	page, err := s.repo.List(ctx, input)
+	if err != nil {
+		return dto.Page[User]{}, apperror.Internal("failed to list users")
+	}
+
+	return page, nil
 }
 
 func (s *ServiceImpl) Delete(ctx context.Context, id uuid.UUID) error {

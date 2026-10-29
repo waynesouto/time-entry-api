@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/user"
+	"github.com/waynesouto/chronos/internal/shared/dto"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -63,12 +64,13 @@ func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*user.U
 	return &user, nil
 }
 
-func (r *UserRepository) FindAll(ctx context.Context) ([]user.User, error) {
-	users, err := gorm.G[user.User](r.db).Find(ctx)
-	if err != nil {
-		return nil, r.mapErrors(err)
+func (r *UserRepository) List(ctx context.Context, input user.ListUsersInput) (dto.Page[user.User], error) {
+	query := gorm.G[user.User](r.db).Where("")
+	if input.Name != nil {
+		query = query.Where("name ILIKE ?", Like(input.Name))
 	}
-	return users, nil
+
+	return PaginatedQuery(ctx, query, input.Paginator)
 }
 
 func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error {

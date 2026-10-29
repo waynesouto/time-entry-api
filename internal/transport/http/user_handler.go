@@ -98,13 +98,19 @@ func (h *UserHandler) Me(ctx *gin.Context, userID uuid.UUID) {
 }
 
 func (h *UserHandler) List(ctx *gin.Context) {
-	users, err := h.service.FindAll(ctx)
+	var input user.ListUsersInput
+	if err := ctx.ShouldBindQuery(&input); err != nil {
+		httpresponse.Error(ctx, apperror.BadRequest("invalid query params"))
+		return
+	}
+
+	page, err := h.service.List(ctx, input)
 	if err != nil {
 		httpresponse.Error(ctx, err)
 		return
 	}
 
-	httpresponse.Success(ctx, http.StatusOK, users)
+	httpresponse.Success(ctx, http.StatusOK, page)
 }
 
 func (h *UserHandler) SetPermissions(ctx *gin.Context, userID uuid.UUID) {

@@ -1,5 +1,7 @@
 package user
 
+import "github.com/waynesouto/chronos/internal/shared/dto"
+
 type CreateUserInput struct {
 	Name  string `json:"name" validate:"required,min=2"`
 	Email string `json:"email" validate:"required,email"`
@@ -8,6 +10,11 @@ type CreateUserInput struct {
 type UpdateUserInput struct {
 	Name         *string `json:"name" validate:"omitempty,min=2"`
 	DailyMinutes *int    `json:"dailyMinutes" validate:"min=1"`
+}
+
+type ListUsersInput struct {
+	dto.Paginator
+	Name *string `form:"name" validate:"omitempty,notblank"`
 }
 
 func (i UpdateUserInput) isEmpty() bool {
