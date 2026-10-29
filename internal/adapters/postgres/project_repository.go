@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/project"
+	"github.com/waynesouto/chronos/internal/shared/dto"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -55,12 +56,12 @@ func (r *ProjectRepository) FindByID(ctx context.Context, id uuid.UUID) (*projec
 	return &project, nil
 }
 
-func (r *ProjectRepository) FindAll(ctx context.Context) ([]project.Project, error) {
-	projects, err := gorm.G[project.Project](r.db).Find(ctx)
-	if err != nil {
-		return nil, r.mapErrors(err)
+func (r *ProjectRepository) List(ctx context.Context, input project.ListProjectsInput) (dto.Page[project.Project], error) {
+	query := gorm.G[project.Project](r.db).Where("")
+	if input.Name != nil {
+		query = query.Where("name ILIKE ?", Like(input.Name))
 	}
-	return projects, nil
+	return PaginatedQuery(ctx, query, input.Paginator)
 }
 
 func (r *ProjectRepository) Delete(ctx context.Context, id uuid.UUID) error {

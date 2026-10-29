@@ -4,12 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/dto"
+	"github.com/waynesouto/chronos/internal/shared/validation"
 )
-
-var validate = validator.New()
 
 type ServiceImpl struct {
 	repo Repository
@@ -20,7 +19,7 @@ func NewService(repo Repository) *ServiceImpl {
 }
 
 func (s *ServiceImpl) Create(ctx context.Context, input CreateProjectInput) (*Project, error) {
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 
@@ -37,7 +36,7 @@ func (s *ServiceImpl) Update(ctx context.Context, id uuid.UUID, input UpdateProj
 	if input.isEmpty() {
 		return nil, apperror.BadRequest("at least one field must be provided")
 	}
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 
@@ -64,12 +63,17 @@ func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*Project, err
 	return p, nil
 }
 
-func (s *ServiceImpl) FindAll(ctx context.Context) ([]Project, error) {
-	projects, err := s.repo.FindAll(ctx)
-	if err != nil {
-		return nil, apperror.Internal("failed to fetch projects")
+func (s *ServiceImpl) List(ctx context.Context, input ListProjectsInput) (dto.Page[Project], error) {
+	if err := validation.Validate.Struct(input); err != nil {
+		return dto.Page[Project]{}, apperror.BadRequest(err.Error())
 	}
-	return projects, nil
+
+	page, err := s.repo.List(ctx, input)
+	if err != nil {
+		return dto.Page[Project]{}, apperror.Internal("failed to list projects")
+	}
+
+	return page, nil
 }
 
 func (s *ServiceImpl) Delete(ctx context.Context, id uuid.UUID) error {

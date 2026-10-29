@@ -3,13 +3,11 @@ package permission
 import (
 	"context"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/validation"
 )
-
-var validate = validator.New()
 
 type ServiceImpl struct {
 	repo        Repository
@@ -24,7 +22,7 @@ func NewService(repo Repository, userService user.Service) *ServiceImpl {
 }
 
 func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, input SetUserPermissionsInput) ([]Grant, error) {
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 	if _, err := s.userService.FindByID(ctx, targetID); err != nil {

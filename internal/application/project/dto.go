@@ -1,5 +1,7 @@
 package project
 
+import "github.com/waynesouto/chronos/internal/shared/dto"
+
 type CreateProjectInput struct {
 	Name string `json:"name" validate:"required,min=2"`
 }
@@ -7,6 +9,11 @@ type CreateProjectInput struct {
 type UpdateProjectInput struct {
 	Name     *string `json:"name" validate:"omitempty,min=2"`
 	IsActive *bool   `json:"isActive"`
+}
+
+type ListProjectsInput struct {
+	dto.Paginator
+	Name *string `form:"name" validate:"omitempty,notblank"`
 }
 
 func (i UpdateProjectInput) isEmpty() bool {

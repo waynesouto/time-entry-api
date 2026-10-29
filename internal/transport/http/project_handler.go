@@ -90,13 +90,19 @@ func (h *ProjectHandler) FindByID(ctx *gin.Context) {
 }
 
 func (h *ProjectHandler) List(ctx *gin.Context) {
-	projects, err := h.service.FindAll(ctx)
+	var input project.ListProjectsInput
+	if err := ctx.ShouldBindQuery(&input); err != nil {
+		httpresponse.Error(ctx, apperror.BadRequest("invalid query params"))
+		return
+	}
+
+	page, err := h.service.List(ctx, input)
 	if err != nil {
 		httpresponse.Error(ctx, err)
 		return
 	}
 
-	httpresponse.Success(ctx, http.StatusOK, projects)
+	httpresponse.Success(ctx, http.StatusOK, page)
 }
 
 func (h *ProjectHandler) Delete(ctx *gin.Context) {

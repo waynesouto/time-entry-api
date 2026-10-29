@@ -4,12 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/validation"
 )
-
-var validate = validator.New()
 
 type ServiceImpl struct {
 	repo Repository
@@ -20,7 +18,7 @@ func NewService(repo Repository) *ServiceImpl {
 }
 
 func (s *ServiceImpl) Create(ctx context.Context, input CreateUserInput) (*User, error) {
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 
@@ -50,7 +48,7 @@ func (s *ServiceImpl) Update(ctx context.Context, id uuid.UUID, input UpdateUser
 	if input.isEmpty() {
 		return nil, apperror.BadRequest("at least one field must be provided")
 	}
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 

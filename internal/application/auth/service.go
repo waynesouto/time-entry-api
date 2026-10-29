@@ -5,15 +5,13 @@ import (
 	"errors"
 	"time"
 
-	"github.com/go-playground/validator/v10"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/validation"
 	"golang.org/x/crypto/bcrypt"
 )
-
-var validate = validator.New()
 
 type ServiceImpl struct {
 	userRepository user.Repository
@@ -25,7 +23,7 @@ func NewService(userRepository user.Repository, jwtSecret string) *ServiceImpl {
 }
 
 func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*RegisterUserResult, error) {
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 
@@ -64,7 +62,7 @@ func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*R
 }
 
 func (s *ServiceImpl) Login(ctx context.Context, input LoginUserInput) (*LoginUserResult, error) {
-	if err := validate.Struct(input); err != nil {
+	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
 

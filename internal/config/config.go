@@ -4,7 +4,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/go-playground/validator/v10"
+	"github.com/waynesouto/chronos/internal/shared/validation"
 )
 
 type Config struct {
@@ -13,8 +13,6 @@ type Config struct {
 	JwtSecret   string `validate:"required"`
 }
 
-var validate = validator.New()
-
 func Load() Config {
 	config := Config{
 		DatabaseURL: os.Getenv("DATABASE_URL"),
@@ -22,7 +20,7 @@ func Load() Config {
 		JwtSecret:   os.Getenv("JWT_SECRET"),
 	}
 
-	if err := validate.Struct(config); err != nil {
+	if err := validation.Validate.Struct(config); err != nil {
 		log.Fatalln(err.Error())
 	}
 
