@@ -28,7 +28,7 @@ func (s *ServiceImpl) Create(ctx context.Context, input CreateUserInput) (*User,
 		return nil, apperror.Conflict("email already in use")
 	}
 	if err != nil && !errors.Is(err, ErrNotFound) {
-		return nil, apperror.Internal("failed to check user email")
+		return nil, apperror.Internal("failed to check user email", err)
 	}
 
 	u := &User{
@@ -40,7 +40,7 @@ func (s *ServiceImpl) Create(ctx context.Context, input CreateUserInput) (*User,
 			return nil, apperror.Conflict("email already in use")
 		}
 
-		return nil, apperror.Internal("failed to create user")
+		return nil, apperror.Internal("failed to create user", err)
 	}
 	return u, nil
 }
@@ -62,7 +62,7 @@ func (s *ServiceImpl) Update(ctx context.Context, id uuid.UUID, input UpdateUser
 		if errors.Is(err, ErrNotFound) {
 			return nil, apperror.NotFound("user not found")
 		}
-		return nil, apperror.Internal("failed to update user")
+		return nil, apperror.Internal("failed to update user", err)
 	}
 
 	return updated, nil
@@ -74,7 +74,7 @@ func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*User, error)
 		if errors.Is(err, ErrNotFound) {
 			return nil, apperror.NotFound("user not found")
 		}
-		return nil, apperror.Internal("failed to fetch user")
+		return nil, apperror.Internal("failed to fetch user", err)
 	}
 	return u, nil
 }
@@ -86,7 +86,7 @@ func (s *ServiceImpl) List(ctx context.Context, input ListUsersInput) (dto.Page[
 
 	page, err := s.repo.List(ctx, input)
 	if err != nil {
-		return dto.Page[User]{}, apperror.Internal("failed to list users")
+		return dto.Page[User]{}, apperror.Internal("failed to list users", err)
 	}
 
 	return page, nil
@@ -98,7 +98,7 @@ func (s *ServiceImpl) Delete(ctx context.Context, id uuid.UUID) error {
 	}
 
 	if err := s.repo.Delete(ctx, id); err != nil {
-		return apperror.Internal("error to delete user")
+		return apperror.Internal("error to delete user", err)
 	}
 
 	return nil

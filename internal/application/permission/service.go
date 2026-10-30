@@ -50,7 +50,7 @@ func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, inp
 	}
 
 	if err := s.repo.Replace(ctx, targetID, desired); err != nil {
-		return nil, apperror.Internal("failed to update permissions")
+		return nil, apperror.Internal("failed to update permissions", err)
 	}
 
 	return desired, nil

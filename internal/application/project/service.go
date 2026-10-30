@@ -27,7 +27,7 @@ func (s *ServiceImpl) Create(ctx context.Context, input CreateProjectInput) (*Pr
 		Name: input.Name,
 	}
 	if err := s.repo.Create(ctx, p); err != nil {
-		return nil, apperror.Internal("failed to create project")
+		return nil, apperror.Internal("failed to create project", err)
 	}
 	return p, nil
 }
@@ -46,7 +46,7 @@ func (s *ServiceImpl) Update(ctx context.Context, id uuid.UUID, input UpdateProj
 
 	updated, err := s.repo.Update(ctx, id, input.Fields())
 	if err != nil {
-		return nil, apperror.Internal("failed to update project")
+		return nil, apperror.Internal("failed to update project", err)
 	}
 
 	return updated, nil
@@ -58,7 +58,7 @@ func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*Project, err
 		if errors.Is(err, ErrNotFound) {
 			return nil, apperror.NotFound("project not found")
 		}
-		return nil, apperror.Internal("failed to fetch project")
+		return nil, apperror.Internal("failed to fetch project", err)
 	}
 	return p, nil
 }
@@ -70,7 +70,7 @@ func (s *ServiceImpl) List(ctx context.Context, input ListProjectsInput) (dto.Pa
 
 	page, err := s.repo.List(ctx, input)
 	if err != nil {
-		return dto.Page[Project]{}, apperror.Internal("failed to list projects")
+		return dto.Page[Project]{}, apperror.Internal("failed to list projects", err)
 	}
 
 	return page, nil
@@ -82,7 +82,7 @@ func (s *ServiceImpl) Delete(ctx context.Context, id uuid.UUID) error {
 	}
 
 	if err := s.repo.Delete(ctx, id); err != nil {
-		return apperror.Internal("error to delete project")
+		return apperror.Internal("error to delete project", err)
 	}
 
 	return nil

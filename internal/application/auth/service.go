@@ -32,12 +32,12 @@ func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*R
 		return nil, apperror.Conflict("email already in use")
 	}
 	if err != nil && !errors.Is(err, user.ErrNotFound) {
-		return nil, apperror.Internal("failed to check user email")
+		return nil, apperror.Internal("failed to check user email", err)
 	}
 
 	hash, err := hashPassword(input.Password)
 	if err != nil {
-		return nil, apperror.Internal("failed to hash password")
+		return nil, apperror.Internal("failed to hash password", err)
 	}
 
 	u := &user.User{
@@ -50,12 +50,12 @@ func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*R
 			return nil, apperror.Conflict("email already in use")
 		}
 
-		return nil, apperror.Internal("failed to create user")
+		return nil, apperror.Internal("failed to create user", err)
 	}
 
 	token, err := s.generateToken(u.ID)
 	if err != nil {
-		return nil, apperror.Internal("failed to create JWT token")
+		return nil, apperror.Internal("failed to create JWT token", err)
 	}
 
 	return &RegisterUserResult{AccessToken: token}, nil
@@ -77,7 +77,7 @@ func (s *ServiceImpl) Login(ctx context.Context, input LoginUserInput) (*LoginUs
 
 	token, err := s.generateToken(user.ID)
 	if err != nil {
-		return nil, apperror.Internal("failed to create JWT token")
+		return nil, apperror.Internal("failed to create JWT token", err)
 	}
 
 	return &LoginUserResult{AccessToken: token}, nil

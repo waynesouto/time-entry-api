@@ -25,7 +25,7 @@ func RequirePermission(checker PermissionChecker, p permission.Permission) gin.H
 
 		allowed, err := checker.Has(ctx, userID, p, nil)
 		if err != nil {
-			httpresponse.Error(ctx, apperror.Internal("failed to check permission"))
+			httpresponse.Error(ctx, apperror.Internal("failed to check permission", err))
 			ctx.Abort()
 			return
 		}
