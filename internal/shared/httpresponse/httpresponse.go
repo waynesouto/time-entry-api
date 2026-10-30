@@ -22,6 +22,7 @@ func NoContent(c *gin.Context) {
 }
 
 func Error(c *gin.Context, err error) {
+	_ = c.Error(err)
 	if appErr, ok := errors.AsType[*apperror.AppError](err); ok {
 		c.JSON(appErr.StatusCode, Envelope{Process: "error", Body: appErr.Message})
 		return
