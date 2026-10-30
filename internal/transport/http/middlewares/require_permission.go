@@ -14,7 +14,7 @@ type PermissionChecker interface {
 	Has(ctx context.Context, userID uuid.UUID, p permission.Permission, projectID *uuid.UUID) (bool, error)
 }
 
-func RequirePermission(checker PermissionChecker, p permission.Permission) gin.HandlerFunc {
+func RequirePermission(checker PermissionChecker, p permission.Permission, projectID *uuid.UUID) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		userID, ok := getUserID(ctx)
 		if !ok {
@@ -23,7 +23,7 @@ func RequirePermission(checker PermissionChecker, p permission.Permission) gin.H
 			return
 		}
 
-		allowed, err := checker.Has(ctx, userID, p, nil)
+		allowed, err := checker.Has(ctx, userID, p, projectID)
 		if err != nil {
 			httpresponse.Error(ctx, apperror.Internal("failed to check permission", err))
 			ctx.Abort()

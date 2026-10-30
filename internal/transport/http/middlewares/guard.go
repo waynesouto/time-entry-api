@@ -2,7 +2,10 @@ package middlewares
 
 import (
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/permission"
+	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/httpresponse"
 )
 
 type Guard struct {
@@ -19,12 +22,27 @@ func (g *Guard) Auth() gin.HandlerFunc {
 }
 
 func (g *Guard) Can(p permission.Permission) gin.HandlerFunc {
+	return g.CanOn(p, "")
+}
+
+func (g *Guard) CanOn(p permission.Permission, param string) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		g.authenticate(ctx)
 		if ctx.IsAborted() {
 			return
 		}
 
-		RequirePermission(g.checker, p)(ctx)
+		var pID *uuid.UUID
+		if param != "" {
+			id, err := uuid.Parse(ctx.Param(param))
+			if err != nil {
+				httpresponse.Error(ctx, apperror.BadRequest("invalid "+param))
+				ctx.Abort()
+				return
+			}
+			pID = &id
+		}
+
+		RequirePermission(g.checker, p, pID)(ctx)
 	}
 }
