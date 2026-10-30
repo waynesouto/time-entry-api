@@ -16,9 +16,7 @@ type EventHandler struct {
 	service event.Service
 }
 
-func NewEventHandler(
-	service event.Service,
-) *EventHandler {
+func NewEventHandler(service event.Service) *EventHandler {
 	return &EventHandler{service: service}
 }
 
