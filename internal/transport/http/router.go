@@ -22,6 +22,7 @@ func NewRouter(app *bootstrap.App, cfg config.Config) *gin.Engine {
 	userHandler := NewUserHandler(app.UserService, app.PermissionService)
 	projectHandler := NewProjectHandler(app.ProjectService)
 	eventHandler := NewEventHandler(app.EventService)
+	timeEntryHandler := NewTimeEntryHandler(app.TimeEntryService)
 
 	// TODO: uncomment and improve later, maybe this is valid only on auth routes
 	// rateLimit := middlewares.NewRateLimiter()
@@ -34,6 +35,7 @@ func NewRouter(app *bootstrap.App, cfg config.Config) *gin.Engine {
 		userHandler.RegisterRoutes(api, guard)
 		projectHandler.RegisterRoutes(api, guard)
 		eventHandler.RegisterRoutes(api, guard)
+		timeEntryHandler.RegisterRoutes(api, guard)
 	}
 
 	// utils

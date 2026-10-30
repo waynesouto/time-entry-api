@@ -1,8 +1,11 @@
 package bootstrap
 
 import (
+	"time"
+
 	postgresAdapter "github.com/waynesouto/chronos/internal/adapters/postgres"
 	"github.com/waynesouto/chronos/internal/application/auth"
+	"github.com/waynesouto/chronos/internal/application/clock"
 	"github.com/waynesouto/chronos/internal/application/event"
 	"github.com/waynesouto/chronos/internal/application/permission"
 	"github.com/waynesouto/chronos/internal/application/project"
@@ -17,20 +20,25 @@ type App struct {
 	PermissionService *permission.ServiceImpl
 	ProjectService    *project.ServiceImpl
 	EventService      *event.ServiceImpl
+	TimeEntryService  *clock.ServiceImpl
 }
 
 func New(db *gorm.DB, cfg config.Config) *App {
+	loc, _ := time.LoadLocation("America/Sao_Paulo")
+
 	userRepo := postgresAdapter.NewUserRepository(db)
 	userPermissionRepo := postgresAdapter.NewUserPermissionRepository(db)
 	projectRepo := postgresAdapter.NewProjectRepository(db)
 	eventRepo := postgresAdapter.NewEventRepository(db)
+	timeEntryRepo := postgresAdapter.NewTimeEntryRepository(db)
 
 	// services
 	userService := user.NewService(userRepo)
-	permissionService := permission.NewService(userPermissionRepo, userService)
-	authService := auth.NewService(userRepo, cfg.JWTSecret)
 	projectService := project.NewService(projectRepo)
+	permissionService := permission.NewService(userPermissionRepo, userService, projectService)
+	authService := auth.NewService(userRepo, cfg.JWTSecret)
 	eventService := event.NewService(eventRepo, userService)
+	timeEntryService := clock.NewService(timeEntryRepo, projectService, eventService, userService, loc)
 
 	return &App{
 		AuthService:       authService,
@@ -38,5 +46,6 @@ func New(db *gorm.DB, cfg config.Config) *App {
 		PermissionService: permissionService,
 		ProjectService:    projectService,
 		EventService:      eventService,
+		TimeEntryService:  timeEntryService,
 	}
 }

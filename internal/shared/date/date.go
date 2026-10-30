@@ -68,4 +68,9 @@ func (d *Date) Scan(value any) error {
 	return fmt.Errorf("cannot scan %T into Date", value)
 }
 
+func Today(loc *time.Location) Date {
+	n := time.Now().In(loc)
+	return Date(time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, time.UTC))
+}
+
 func (Date) GormDataType() string { return "date" }

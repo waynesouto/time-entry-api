@@ -12,6 +12,7 @@ const (
 	ProjectCreate Permission = "project.create"
 	ProjectRead   Permission = "project.read"
 	ProjectDelete Permission = "project.delete"
+	ProjectClock  Permission = "project.clock"
 
 	EventCreate Permission = "event.create"
 	EventRead   Permission = "event.read"
@@ -33,6 +34,7 @@ var permissionDefs = map[Permission]definition{
 	EventCreate:   {RequiresResource: false},
 	EventRead:     {RequiresResource: false},
 	EventDelete:   {RequiresResource: false},
+	ProjectClock:  {RequiresResource: true},
 }
 
 func (p Permission) IsValid() bool {

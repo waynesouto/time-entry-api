@@ -2,22 +2,30 @@ package permission
 
 import (
 	"context"
+	"strings"
 
 	"github.com/google/uuid"
+	"github.com/waynesouto/chronos/internal/application/project"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
 	"github.com/waynesouto/chronos/internal/shared/validation"
 )
 
 type ServiceImpl struct {
-	repo        Repository
-	userService user.Service
+	repo           Repository
+	userService    user.Service
+	projectService project.Service
 }
 
-func NewService(repo Repository, userService user.Service) *ServiceImpl {
+func NewService(
+	repo Repository,
+	userService user.Service,
+	projectService project.Service,
+) *ServiceImpl {
 	return &ServiceImpl{
-		repo:        repo,
-		userService: userService,
+		repo:           repo,
+		userService:    userService,
+		projectService: projectService,
 	}
 }
 
@@ -29,10 +37,33 @@ func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, inp
 		return nil, err
 	}
 
-	seen := make(map[string]struct{}, len(input.Permissions))
-	desired := make([]Grant, 0, len(input.Permissions))
+	grants, err := s.normalizeGrants(ctx, input.Permissions)
+	if err != nil {
+		return nil, err
+	}
 
-	for _, g := range input.Permissions {
+	if callerID == targetID && !hasGlobal(grants, Manage) {
+		return nil, apperror.Forbidden("you cannot remove your own " + string(Manage))
+	}
+
+	if err := s.repo.Replace(ctx, targetID, grants); err != nil {
+		return nil, apperror.Internal("failed to update permissions", err)
+	}
+
+	return grants, nil
+}
+
+func (s *ServiceImpl) Has(ctx context.Context, userID uuid.UUID, p Permission, projectID *uuid.UUID) (bool, error) {
+	return s.repo.Has(ctx, userID, p, projectID)
+}
+
+func (s *ServiceImpl) normalizeGrants(ctx context.Context, in []Grant) ([]Grant, error) {
+	seen := make(map[string]struct{}, len(in))
+	seenProjects := make(map[uuid.UUID]struct{})
+	grants := make([]Grant, 0, len(in))
+	projectIDs := make(uuid.UUIDs, 0)
+
+	for _, g := range in {
 		if err := g.Validate(); err != nil {
 			return nil, apperror.BadRequest(err.Error())
 		}
@@ -42,22 +73,27 @@ func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, inp
 			continue
 		}
 		seen[k] = struct{}{}
-		desired = append(desired, g)
+		grants = append(grants, g)
+
+		if g.ProjectID != nil {
+			if _, ok := seenProjects[*g.ProjectID]; !ok {
+				seenProjects[*g.ProjectID] = struct{}{}
+				projectIDs = append(projectIDs, *g.ProjectID)
+			}
+		}
 	}
 
-	if callerID == targetID && !hasGlobal(desired, Manage) {
-		return nil, apperror.Forbidden("you cannot remove your own " + string(Manage))
+	if len(projectIDs) > 0 {
+		missing, err := s.projectService.FindMissing(ctx, projectIDs)
+		if err != nil {
+			return nil, err
+		}
+		if len(missing) > 0 {
+			return nil, apperror.NotFound("projects not found: " + strings.Join(missing.Strings(), ", "))
+		}
 	}
 
-	if err := s.repo.Replace(ctx, targetID, desired); err != nil {
-		return nil, apperror.Internal("failed to update permissions", err)
-	}
-
-	return desired, nil
-}
-
-func (s *ServiceImpl) Has(ctx context.Context, userID uuid.UUID, p Permission, projectID *uuid.UUID) (bool, error) {
-	return s.repo.Has(ctx, userID, p, projectID)
+	return grants, nil
 }
 
 func hasGlobal(grants []Grant, p Permission) bool {
