@@ -27,15 +27,15 @@ func (s *ServiceImpl) Create(ctx context.Context, input CreateEventInput) (*Even
 	if err := validation.Validate.Struct(input); err != nil {
 		return nil, apperror.BadRequest(err.Error())
 	}
-	// if !input.Type.IsValid() {
-	// 	return nil, apperror.BadRequest("unknown type " + string(input.Type))
-	// }
-	// if input.Type.IsPersonal() && input.UserID == nil {
-	// 	return nil, apperror.BadRequest("userId is required for " + string(input.Type))
-	// }
-	// if !input.Type.IsPersonal() && input.UserID != nil {
-	// 	return nil, apperror.BadRequest("userId is not allowed for " + string(input.Type))
-	// }
+	if !input.Type.IsValid() {
+		return nil, apperror.BadRequest("unknown type " + string(input.Type))
+	}
+	if input.Type.IsPersonal() && input.UserID == nil {
+		return nil, apperror.BadRequest("userId is required for " + string(input.Type))
+	}
+	if !input.Type.IsPersonal() && input.UserID != nil {
+		return nil, apperror.BadRequest("userId is not allowed for " + string(input.Type))
+	}
 	if input.EndDate.Time().Before(input.StartDate.Time()) {
 		return nil, apperror.BadRequest("endDate must be on or after startDate")
 	}
