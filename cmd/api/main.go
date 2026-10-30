@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/joho/godotenv"
+	"github.com/waynesouto/chronos/internal/bootstrap"
 	"github.com/waynesouto/chronos/internal/config"
 	"github.com/waynesouto/chronos/internal/httpserver"
 	"github.com/waynesouto/chronos/internal/platform/database"
@@ -30,7 +31,9 @@ func main() {
 		}
 	}()
 
-	r := httptransport.NewRouter(db, cfg)
+	app := bootstrap.New(db, cfg)
+
+	r := httptransport.NewRouter(app, cfg)
 	server := httpserver.New(r, cfg.Port)
 
 	if err := server.Run(); err != nil {
