@@ -16,9 +16,7 @@ type ProjectHandler struct {
 	service project.Service
 }
 
-func NewProjectHandler(
-	service project.Service,
-) *ProjectHandler {
+func NewProjectHandler(service project.Service) *ProjectHandler {
 	return &ProjectHandler{service: service}
 }
 
