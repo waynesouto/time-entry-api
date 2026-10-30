@@ -56,6 +56,18 @@ func (r *ProjectRepository) FindByID(ctx context.Context, id uuid.UUID) (*projec
 	return &project, nil
 }
 
+func (r *ProjectRepository) FindExistingIDs(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error) {
+	var found []uuid.UUID
+	err := r.db.WithContext(ctx).
+		Model(&project.Project{}).
+		Where("id IN ?", ids).
+		Pluck("id", &found).Error
+	if err != nil {
+		return nil, r.mapErrors(err)
+	}
+	return found, nil
+}
+
 func (r *ProjectRepository) List(ctx context.Context, input project.ListProjectsInput) (dto.Page[project.Project], error) {
 	query := gorm.G[project.Project](r.db).Where("")
 	if input.Name != nil {

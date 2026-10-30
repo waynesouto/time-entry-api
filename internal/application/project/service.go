@@ -63,6 +63,28 @@ func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*Project, err
 	return p, nil
 }
 
+func (s *ServiceImpl) FindMissing(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	found, err := s.repo.FindExistingIDs(ctx, ids)
+	if err != nil {
+		return nil, apperror.Internal("failed to check projects", err)
+	}
+	foundSet := make(map[uuid.UUID]struct{}, len(found))
+	for _, id := range found {
+		foundSet[id] = struct{}{}
+	}
+
+	var missing []uuid.UUID
+	for _, id := range ids {
+		if _, ok := foundSet[id]; !ok {
+			missing = append(missing, id)
+		}
+	}
+	return missing, nil
+}
+
 func (s *ServiceImpl) List(ctx context.Context, input ListProjectsInput) (dto.Page[Project], error) {
 	if err := validation.Validate.Struct(input); err != nil {
 		return dto.Page[Project]{}, apperror.BadRequest(err.Error())

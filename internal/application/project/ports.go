@@ -11,6 +11,7 @@ type Repository interface {
 	Create(ctx context.Context, p *Project) error
 	Update(ctx context.Context, id uuid.UUID, fields UpdateFields) (*Project, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*Project, error)
+	FindExistingIDs(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error)
 	List(ctx context.Context, input ListProjectsInput) (dto.Page[Project], error)
 	Delete(ctx context.Context, id uuid.UUID) error
 }
@@ -19,6 +20,7 @@ type Service interface {
 	Create(ctx context.Context, input CreateProjectInput) (*Project, error)
 	Update(ctx context.Context, id uuid.UUID, fields UpdateProjectInput) (*Project, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*Project, error)
+	FindMissing(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error)
 	List(ctx context.Context, input ListProjectsInput) (dto.Page[Project], error)
 	Delete(ctx context.Context, id uuid.UUID) error
 }
