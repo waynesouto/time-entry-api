@@ -26,6 +26,7 @@ func (h *ProjectHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.G
 		g.POST("", guard.Can(permission.ProjectCreate), h.Create)
 		g.GET("", guard.Can(permission.ProjectRead), h.List)
 		g.GET("/:id", guard.Can(permission.ProjectRead), h.FindByID)
+		g.GET("/my", guard.Auth(), middlewares.WithAuth(h.FindMyProjects))
 		g.PATCH("/:id", guard.Can(permission.ProjectCreate), h.Update)
 		g.DELETE("/:id", guard.Can(permission.ProjectDelete), h.Delete)
 	}
@@ -80,6 +81,16 @@ func (h *ProjectHandler) FindByID(ctx *gin.Context) {
 	}
 
 	httpresponse.Success(ctx, http.StatusOK, p)
+}
+
+func (h *ProjectHandler) FindMyProjects(ctx *gin.Context, userID uuid.UUID) {
+	projects, err := h.service.FindTimeEntryProjectsByUserID(ctx, userID)
+	if err != nil {
+		httpresponse.Error(ctx, err)
+		return
+	}
+
+	httpresponse.Success(ctx, http.StatusOK, projects)
 }
 
 func (h *ProjectHandler) List(ctx *gin.Context) {

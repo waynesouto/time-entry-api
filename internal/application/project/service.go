@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
+	"github.com/waynesouto/chronos/internal/application/permission"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
 	"github.com/waynesouto/chronos/internal/shared/dto"
 	"github.com/waynesouto/chronos/internal/shared/validation"
@@ -61,6 +62,14 @@ func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*Project, err
 		return nil, apperror.Internal("failed to fetch project", err)
 	}
 	return p, nil
+}
+
+func (s *ServiceImpl) FindTimeEntryProjectsByUserID(ctx context.Context, userID uuid.UUID) ([]Project, error) {
+	projects, err := s.repo.FindByUserAndPermission(ctx, userID, permission.ProjectClock)
+	if err != nil {
+		return nil, apperror.Internal("failed to fetch projects", err)
+	}
+	return projects, nil
 }
 
 func (s *ServiceImpl) FindMissing(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error) {

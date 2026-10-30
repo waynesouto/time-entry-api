@@ -5,22 +5,25 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/application/project"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
 	"github.com/waynesouto/chronos/internal/shared/validation"
 )
 
+type projectLookup interface {
+	FindMissing(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error)
+}
+
 type ServiceImpl struct {
 	repo           Repository
 	userService    user.Service
-	projectService project.Service
+	projectService projectLookup
 }
 
 func NewService(
 	repo Repository,
 	userService user.Service,
-	projectService project.Service,
+	projectService projectLookup,
 ) *ServiceImpl {
 	return &ServiceImpl{
 		repo:           repo,

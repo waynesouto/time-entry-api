@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"github.com/google/uuid"
+	"github.com/waynesouto/chronos/internal/application/permission"
 	"github.com/waynesouto/chronos/internal/application/project"
 	"github.com/waynesouto/chronos/internal/shared/dto"
 	"gorm.io/gorm"
@@ -54,6 +55,27 @@ func (r *ProjectRepository) FindByID(ctx context.Context, id uuid.UUID) (*projec
 		return nil, r.mapErrors(err)
 	}
 	return &project, nil
+}
+
+func (r *ProjectRepository) FindByUserAndPermission(
+	ctx context.Context,
+	userID uuid.UUID,
+	p permission.Permission,
+) ([]project.Project, error) {
+	projects, err := gorm.G[project.Project](r.db).
+		Where("is_active = ?", true).
+		Where("id IN (?)",
+			gorm.G[permission.UserPermission](r.db).
+				Select("project_id").
+				Where("user_id = ?", userID).
+				Where("permission = ?", p).
+				Where("project_id IS NOT NULL"),
+		).
+		Find(ctx)
+	if err != nil {
+		return nil, r.mapErrors(err)
+	}
+	return projects, nil
 }
 
 func (r *ProjectRepository) FindExistingIDs(ctx context.Context, ids uuid.UUIDs) (uuid.UUIDs, error) {
