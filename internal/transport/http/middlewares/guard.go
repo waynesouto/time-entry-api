@@ -10,8 +10,8 @@ type Guard struct {
 	checker      PermissionChecker
 }
 
-func NewGuard(jwtSecret string, checker PermissionChecker) *Guard {
-	return &Guard{authenticate: Authenticate(jwtSecret), checker: checker}
+func NewGuard(JWTSecret string, checker PermissionChecker) *Guard {
+	return &Guard{authenticate: Authenticate(JWTSecret), checker: checker}
 }
 
 func (g *Guard) Auth() gin.HandlerFunc {

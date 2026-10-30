@@ -15,11 +15,11 @@ import (
 
 type ServiceImpl struct {
 	userRepository user.Repository
-	jwtSecret      string
+	JWTSecret      string
 }
 
-func NewService(userRepository user.Repository, jwtSecret string) *ServiceImpl {
-	return &ServiceImpl{userRepository: userRepository, jwtSecret: jwtSecret}
+func NewService(userRepository user.Repository, JWTSecret string) *ServiceImpl {
+	return &ServiceImpl{userRepository: userRepository, JWTSecret: JWTSecret}
 }
 
 func (s *ServiceImpl) Register(ctx context.Context, input RegisterUserInput) (*RegisterUserResult, error) {
@@ -88,7 +88,7 @@ func (s *ServiceImpl) generateToken(id uuid.UUID) (string, error) {
 		"userID": id.String(),
 		"exp":    time.Now().Add(time.Hour * 24).Unix(),
 	})
-	return token.SignedString([]byte(s.jwtSecret))
+	return token.SignedString([]byte(s.JWTSecret))
 }
 
 func hashPassword(password string) (string, error) {

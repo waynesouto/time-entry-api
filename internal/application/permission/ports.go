@@ -12,5 +12,6 @@ type Repository interface {
 }
 
 type Service interface {
+	Has(ctx context.Context, userID uuid.UUID, p Permission, projectID *uuid.UUID) (bool, error)
 	Set(ctx context.Context, callerID, targetID uuid.UUID, input SetUserPermissionsInput) ([]Grant, error)
 }

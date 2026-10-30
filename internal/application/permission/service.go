@@ -56,6 +56,10 @@ func (s *ServiceImpl) Set(ctx context.Context, callerID, targetID uuid.UUID, inp
 	return desired, nil
 }
 
+func (s *ServiceImpl) Has(ctx context.Context, userID uuid.UUID, p Permission, projectID *uuid.UUID) (bool, error) {
+	return s.repo.Has(ctx, userID, p, projectID)
+}
+
 func hasGlobal(grants []Grant, p Permission) bool {
 	for _, g := range grants {
 		if g.Permission == p && g.ProjectID == nil {

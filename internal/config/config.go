@@ -10,14 +10,14 @@ import (
 type Config struct {
 	DatabaseURL string `validate:"required"`
 	Port        string `validate:"required"`
-	JwtSecret   string `validate:"required"`
+	JWTSecret   string `validate:"required"`
 }
 
 func Load() Config {
 	config := Config{
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		Port:        os.Getenv("PORT"),
-		JwtSecret:   os.Getenv("JWT_SECRET"),
+		JWTSecret:   os.Getenv("JWT_SECRET"),
 	}
 
 	if err := validation.Validate.Struct(config); err != nil {
