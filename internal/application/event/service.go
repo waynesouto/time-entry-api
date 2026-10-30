@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/user"
 	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/chronos/internal/shared/date"
 	"github.com/waynesouto/chronos/internal/shared/dto"
 	"github.com/waynesouto/chronos/internal/shared/validation"
 )
@@ -89,6 +90,14 @@ func (s *ServiceImpl) Update(ctx context.Context, id uuid.UUID, input UpdateEven
 	}
 
 	return updated, nil
+}
+
+func (s *ServiceImpl) FindBlocking(ctx context.Context, userID uuid.UUID, d date.Date) (*Event, error) {
+	e, err := s.repo.FindBlocking(ctx, userID, d)
+	if err != nil {
+		return nil, apperror.Internal("failed to check events", err)
+	}
+	return e, nil
 }
 
 func (s *ServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*Event, error) {

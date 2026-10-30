@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/waynesouto/chronos/internal/application/event"
+	"github.com/waynesouto/chronos/internal/shared/date"
 	"github.com/waynesouto/chronos/internal/shared/dto"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -54,6 +55,22 @@ func (r *EventRepository) FindByID(ctx context.Context, id uuid.UUID) (*event.Ev
 		return nil, r.mapErrors(err)
 	}
 	return &event, nil
+}
+
+func (r *EventRepository) FindBlocking(ctx context.Context, userID uuid.UUID, d date.Date) (*event.Event, error) {
+	evs, err := gorm.G[event.Event](r.db).
+		Where("start_date <= ? AND end_date >= ?", d, d).
+		Where("user_id IS NULL OR user_id = ?", userID).
+		Limit(1).
+		Find(ctx)
+	if err != nil {
+		return nil, r.mapErrors(err)
+	}
+	if len(evs) == 0 {
+		return nil, nil
+	}
+
+	return &evs[0], nil
 }
 
 func (r *EventRepository) List(ctx context.Context, input event.ListEventsInput) (dto.Page[event.Event], error) {
