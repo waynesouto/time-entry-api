@@ -12,6 +12,10 @@ const (
 	ProjectCreate Permission = "project.create"
 	ProjectRead   Permission = "project.read"
 	ProjectDelete Permission = "project.delete"
+
+	EventCreate Permission = "event.create"
+	EventRead   Permission = "event.read"
+	EventDelete Permission = "event.delete"
 )
 
 type definition struct {
@@ -26,6 +30,9 @@ var permissionDefs = map[Permission]definition{
 	ProjectCreate: {RequiresResource: false},
 	ProjectRead:   {RequiresResource: false},
 	ProjectDelete: {RequiresResource: false},
+	EventCreate:   {RequiresResource: false},
+	EventRead:     {RequiresResource: false},
+	EventDelete:   {RequiresResource: false},
 }
 
 func (p Permission) IsValid() bool {
