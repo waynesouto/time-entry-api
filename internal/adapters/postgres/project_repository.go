@@ -59,13 +59,16 @@ func (r *ProjectRepository) FindByID(ctx context.Context, id uuid.UUID) (*projec
 func (r *ProjectRepository) List(ctx context.Context, input project.ListProjectsInput) (dto.Page[project.Project], error) {
 	query := gorm.G[project.Project](r.db).Where("")
 	if input.Name != nil {
-		query = query.Where("name ILIKE ?", Like(input.Name))
+		query = query.Where("name ILIKE ?", Like(*input.Name))
 	}
 	return PaginatedQuery(ctx, query, input.Paginator)
 }
 
 func (r *ProjectRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	_, err := gorm.G[project.Project](r.db).Where("id = ?", id).Delete(ctx)
+	rows, err := gorm.G[project.Project](r.db).Where("id = ?", id).Delete(ctx)
+	if rows == 0 {
+		return project.ErrNotFound
+	}
 	return r.mapErrors(err)
 }
 

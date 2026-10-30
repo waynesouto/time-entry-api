@@ -67,14 +67,17 @@ func (r *UserRepository) FindByEmail(ctx context.Context, email string) (*user.U
 func (r *UserRepository) List(ctx context.Context, input user.ListUsersInput) (dto.Page[user.User], error) {
 	query := gorm.G[user.User](r.db).Where("")
 	if input.Name != nil {
-		query = query.Where("name ILIKE ?", Like(input.Name))
+		query = query.Where("name ILIKE ?", Like(*input.Name))
 	}
 
 	return PaginatedQuery(ctx, query, input.Paginator)
 }
 
 func (r *UserRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	_, err := gorm.G[user.User](r.db).Where("id = ?", id).Delete(ctx)
+	rows, err := gorm.G[user.User](r.db).Where("id = ?", id).Delete(ctx)
+	if rows == 0 {
+		return user.ErrNotFound
+	}
 	return r.mapErrors(err)
 }
 

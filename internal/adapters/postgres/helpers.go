@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"strings"
 
 	"github.com/waynesouto/chronos/internal/shared/dto"
 	"gorm.io/gorm"
@@ -41,6 +42,26 @@ func PaginatedQuery[T any](
 	}, nil
 }
 
-func Like(value *string) string {
-	return "%" + *value + "%"
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+func Like(value string) string {
+	return "%" + likeEscaper.Replace(value) + "%"
+}
+
+func PeriodInterval[T any, V any](
+	query gorm.ChainInterface[T],
+	column string,
+	start *V,
+	end *V,
+) gorm.ChainInterface[T] {
+	switch {
+	case start != nil && end != nil:
+		return query.Where(column+" BETWEEN ? AND ?", *start, *end)
+	case start != nil:
+		return query.Where(column+" >= ?", *start)
+	case end != nil:
+		return query.Where(column+" <= ?", *end)
+	default:
+		return query
+	}
 }
