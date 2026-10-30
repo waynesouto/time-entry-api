@@ -11,6 +11,7 @@ import (
 
 func NewRouter(app *bootstrap.App, cfg config.Config) *gin.Engine {
 	router := gin.New()
+	router.HandleMethodNotAllowed = true
 	router.Use(middlewares.RequestLogger(), gin.Recovery())
 
 	// middlewares
@@ -27,7 +28,7 @@ func NewRouter(app *bootstrap.App, cfg config.Config) *gin.Engine {
 	// r.Use(rateLimit.Middleware())
 
 	// routes
-	api := router.Group("")
+	api := router.Group("/v1")
 	{
 		authHandler.RegisterRoutes(api)
 		userHandler.RegisterRoutes(api, guard)
