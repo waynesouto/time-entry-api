@@ -13,18 +13,13 @@ import (
 )
 
 type ProjectHandler struct {
-	service           project.Service
-	permissionService permission.Service
+	service project.Service
 }
 
 func NewProjectHandler(
 	service project.Service,
-	permissionService permission.Service,
 ) *ProjectHandler {
-	return &ProjectHandler{
-		service:           service,
-		permissionService: permissionService,
-	}
+	return &ProjectHandler{service: service}
 }
 
 func (h *ProjectHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.Guard) {
