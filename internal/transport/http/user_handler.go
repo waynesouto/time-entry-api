@@ -10,6 +10,7 @@ import (
 	"github.com/waynesouto/chronos/internal/shared/apperror"
 	"github.com/waynesouto/chronos/internal/shared/httpresponse"
 	"github.com/waynesouto/chronos/internal/transport/http/middlewares"
+	"golang.org/x/sync/errgroup"
 )
 
 type UserHandler struct {
@@ -88,13 +89,30 @@ func (h *UserHandler) FindByID(ctx *gin.Context) {
 }
 
 func (h *UserHandler) Me(ctx *gin.Context, userID uuid.UUID) {
-	u, err := h.service.FindByID(ctx, userID)
-	if err != nil {
+	var (
+		u     *user.User
+		perms []permission.UserPermission
+	)
+
+	g, gctx := errgroup.WithContext(ctx.Request.Context())
+
+	g.Go(func() error {
+		var err error
+		u, err = h.service.FindByID(gctx, userID)
+		return err
+	})
+	g.Go(func() error {
+		var err error
+		perms, err = h.permissionService.FindByUserID(gctx, userID)
+		return err
+	})
+
+	if err := g.Wait(); err != nil {
 		httpresponse.Error(ctx, err)
 		return
 	}
 
-	httpresponse.Success(ctx, http.StatusOK, u)
+	httpresponse.Success(ctx, http.StatusOK, MeResponse{User: *u, Permissions: perms})
 }
 
 func (h *UserHandler) List(ctx *gin.Context) {
@@ -156,4 +174,9 @@ func (h *UserHandler) Delete(ctx *gin.Context) {
 	}
 
 	httpresponse.NoContent(ctx)
+}
+
+type MeResponse struct {
+	user.User
+	Permissions []permission.UserPermission `json:"permissions"`
 }

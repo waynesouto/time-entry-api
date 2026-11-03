@@ -60,6 +60,14 @@ func (s *ServiceImpl) Has(ctx context.Context, userID uuid.UUID, p Permission, p
 	return s.repo.Has(ctx, userID, p, projectID)
 }
 
+func (s *ServiceImpl) FindByUserID(ctx context.Context, userID uuid.UUID) ([]UserPermission, error) {
+	perms, err := s.repo.FindByUserID(ctx, userID)
+	if err != nil {
+		return nil, apperror.Internal("failed to fetch user permissions", err)
+	}
+	return perms, nil
+}
+
 func (s *ServiceImpl) normalizeGrants(ctx context.Context, in []Grant) ([]Grant, error) {
 	seen := make(map[string]struct{}, len(in))
 	seenProjects := make(map[uuid.UUID]struct{})

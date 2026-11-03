@@ -80,3 +80,12 @@ func (r *UserPermissionRepository) Replace(ctx context.Context, userID uuid.UUID
 		return tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&toAdd).Error
 	})
 }
+
+func (r *UserPermissionRepository) FindByUserID(ctx context.Context, userID uuid.UUID) ([]permission.UserPermission, error) {
+	perms, err := gorm.G[permission.UserPermission](r.db).Where("user_id = ?", userID).Find(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return perms, err
+}
