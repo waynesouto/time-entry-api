@@ -91,3 +91,29 @@ func (s *ServiceImpl) Create(
 	}
 	return t, nil
 }
+
+func (s *ServiceImpl) FindByUserID(
+	ctx context.Context,
+	userID uuid.UUID,
+	input FindByUserIDTimeEntriesInput,
+) ([]TimeEntry, error) {
+	if err := validation.Validate.Struct(input); err != nil {
+		return []TimeEntry{}, apperror.BadRequest(err.Error())
+	}
+
+	to := input.To.Time()
+	from := input.From.Time()
+	if to.Before(from) {
+		return nil, apperror.BadRequest("'to' must be on or after 'from'")
+	}
+	if to.Sub(from).Hours()/24 > 31 {
+		return nil, apperror.BadRequest("interval of dates cannot be above 30 days")
+	}
+
+	entries, err := s.repo.FindByUserID(ctx, userID, input)
+	if err != nil {
+		return []TimeEntry{}, apperror.Internal("failed to fetch time entries", err)
+	}
+
+	return entries, nil
+}

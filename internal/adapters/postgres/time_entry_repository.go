@@ -41,6 +41,22 @@ func (r *TimeEntryRepository) SumMinutesByDay(ctx context.Context, userID uuid.U
 	return int(total), nil
 }
 
+func (r *TimeEntryRepository) FindByUserID(
+	ctx context.Context,
+	userID uuid.UUID,
+	input clock.FindByUserIDTimeEntriesInput,
+) ([]clock.TimeEntry, error) {
+	query := gorm.G[clock.TimeEntry](r.db).
+		Where("user_id = ?", userID).
+		Where("work_date BETWEEN ? AND ?", input.From, input.To)
+
+	if input.ProjectID != nil {
+		query.Where("project_id = ?", input.ProjectID)
+	}
+
+	return query.Find(ctx)
+}
+
 func (r *TimeEntryRepository) mapErrors(err error) error {
 	if err == nil {
 		return nil

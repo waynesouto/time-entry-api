@@ -25,6 +25,11 @@ func (h *TimeEntryHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares
 	{
 		byProject.POST("", guard.CanOn(permission.ProjectClock, "projectId"), middlewares.WithAuth(h.Create))
 	}
+
+	g := r.Group("/time-entries")
+	{
+		g.GET("", guard.Auth(), middlewares.WithAuth(h.FindByUserID))
+	}
 }
 
 func (h *TimeEntryHandler) Create(ctx *gin.Context, userID uuid.UUID) {
@@ -46,4 +51,20 @@ func (h *TimeEntryHandler) Create(ctx *gin.Context, userID uuid.UUID) {
 	}
 
 	httpresponse.Success(ctx, http.StatusCreated, t)
+}
+
+func (h *TimeEntryHandler) FindByUserID(ctx *gin.Context, userID uuid.UUID) {
+	var input clock.FindByUserIDTimeEntriesInput
+	if err := ctx.ShouldBindQuery(&input); err != nil {
+		httpresponse.Error(ctx, err)
+		return
+	}
+
+	entries, err := h.service.FindByUserID(ctx, userID, input)
+	if err != nil {
+		httpresponse.Error(ctx, err)
+		return
+	}
+
+	httpresponse.Success(ctx, http.StatusOK, entries)
 }
