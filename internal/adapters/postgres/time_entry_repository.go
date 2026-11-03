@@ -51,7 +51,7 @@ func (r *TimeEntryRepository) FindByUserID(
 		Where("work_date BETWEEN ? AND ?", input.From, input.To)
 
 	if input.ProjectID != nil {
-		query.Where("project_id = ?", input.ProjectID)
+		query = query.Where("project_id = ?", *input.ProjectID)
 	}
 
 	return query.Find(ctx)
