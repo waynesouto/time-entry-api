@@ -107,7 +107,7 @@ func (s *ServiceImpl) FindByUserID(
 		return nil, apperror.BadRequest("'to' must be on or after 'from'")
 	}
 	if to.Sub(from).Hours()/24 > 31 {
-		return nil, apperror.BadRequest("interval of dates cannot be above 30 days")
+		return nil, apperror.BadRequest("interval of dates cannot be above 31 days")
 	}
 
 	entries, err := s.repo.FindByUserID(ctx, userID, input)
