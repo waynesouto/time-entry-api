@@ -32,6 +32,23 @@ func (h *TimeEntryHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares
 	}
 }
 
+// Create godoc
+// @Summary Create a time entry for a project
+// @Description Requires the project.clock permission for the specified project. A note is required when the user's daily total exceeds dailyMinutes.
+// @Tags Time entries
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param projectId path string true "Project ID" format(uuid)
+// @Param input body clock.CreateTimeEntryInput true "Time entry data"
+// @Success 201 {object} httpresponse.Envelope{body=clock.TimeEntry}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 403 {object} httpresponse.Envelope
+// @Failure 404 {object} httpresponse.Envelope
+// @Failure 409 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /projects/{projectId}/time-entries [post]
 func (h *TimeEntryHandler) Create(ctx *gin.Context, userID uuid.UUID) {
 	var input clock.CreateTimeEntryInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -53,6 +70,20 @@ func (h *TimeEntryHandler) Create(ctx *gin.Context, userID uuid.UUID) {
 	httpresponse.Success(ctx, http.StatusCreated, t)
 }
 
+// FindByUserID godoc
+// @Summary List the authenticated user's time entries
+// @Description The difference between from and to must not exceed 31 days.
+// @Tags Time entries
+// @Produce json
+// @Security BearerAuth
+// @Param from query string true "First work date, inclusive" format(date)
+// @Param to query string true "Last work date, inclusive" format(date)
+// @Param projectId query string false "Filter by project ID" format(uuid)
+// @Success 200 {object} httpresponse.Envelope{body=[]clock.TimeEntry}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /time-entries [get]
 func (h *TimeEntryHandler) FindByUserID(ctx *gin.Context, userID uuid.UUID) {
 	var input clock.FindByUserIDTimeEntriesInput
 	if err := ctx.ShouldBindQuery(&input); err != nil {

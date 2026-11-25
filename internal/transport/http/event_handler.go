@@ -31,6 +31,21 @@ func (h *EventHandler) RegisterRoutes(r *gin.RouterGroup, guard *middlewares.Gua
 	}
 }
 
+// Create godoc
+// @Summary Create a calendar event
+// @Description Requires the global event.create permission. VACATION requires userId; holiday event types do not allow it.
+// @Tags Events
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param input body event.CreateEventInput true "Event data"
+// @Success 201 {object} httpresponse.Envelope{body=event.Event}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 403 {object} httpresponse.Envelope
+// @Failure 404 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /events [post]
 func (h *EventHandler) Create(ctx *gin.Context) {
 	var input event.CreateEventInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -46,6 +61,22 @@ func (h *EventHandler) Create(ctx *gin.Context) {
 	httpresponse.Success(ctx, http.StatusCreated, u)
 }
 
+// Update godoc
+// @Summary Update an event
+// @Description Requires the global event.create permission in the current implementation.
+// @Tags Events
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Event ID" format(uuid)
+// @Param input body event.UpdateEventInput true "Fields to update"
+// @Success 200 {object} httpresponse.Envelope{body=event.Event}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 403 {object} httpresponse.Envelope
+// @Failure 404 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /events/{id} [patch]
 func (h *EventHandler) Update(ctx *gin.Context) {
 	var input event.UpdateEventInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -66,6 +97,19 @@ func (h *EventHandler) Update(ctx *gin.Context) {
 	httpresponse.Success(ctx, http.StatusOK, ev)
 }
 
+// FindByID godoc
+// @Summary Get an event by ID
+// @Tags Events
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Event ID" format(uuid)
+// @Success 200 {object} httpresponse.Envelope{body=event.Event}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 403 {object} httpresponse.Envelope
+// @Failure 404 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /events/{id} [get]
 func (h *EventHandler) FindByID(ctx *gin.Context) {
 	id, err := uuid.Parse(ctx.Param("id"))
 	if err != nil {
@@ -82,6 +126,23 @@ func (h *EventHandler) FindByID(ctx *gin.Context) {
 	httpresponse.Success(ctx, http.StatusOK, ev)
 }
 
+// List godoc
+// @Summary List calendar events
+// @Tags Events
+// @Produce json
+// @Security BearerAuth
+// @Param page query int false "Page number" minimum(1)
+// @Param size query int false "Page size" minimum(1) maximum(100)
+// @Param name query string false "Filter by event name"
+// @Param type query string false "Filter by event type" Enums(NATIONAL_HOLIDAY,MUNICIPAL_HOLIDAY,VACATION)
+// @Param startDate query string false "Filter by start date" format(date)
+// @Param endDate query string false "Filter by end date" format(date)
+// @Success 200 {object} httpresponse.Envelope{body=http.SwaggerEventPage}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 403 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /events [get]
 func (h *EventHandler) List(ctx *gin.Context) {
 	var input event.ListEventsInput
 	if err := ctx.ShouldBindQuery(&input); err != nil {
@@ -98,6 +159,20 @@ func (h *EventHandler) List(ctx *gin.Context) {
 	httpresponse.Success(ctx, http.StatusOK, page)
 }
 
+// Delete godoc
+// @Summary Delete an event
+// @Description Requires the global event.delete permission.
+// @Tags Events
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Event ID" format(uuid)
+// @Success 204 "Event deleted"
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 403 {object} httpresponse.Envelope
+// @Failure 404 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Router /events/{id} [delete]
 func (h *EventHandler) Delete(ctx *gin.Context) {
 	id, err := uuid.Parse(ctx.Param("id"))
 	if err != nil {

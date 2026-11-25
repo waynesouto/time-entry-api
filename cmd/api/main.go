@@ -1,3 +1,11 @@
+// @title Time Entry API
+// @version 1.0
+// @description REST API for project-based time tracking with JWT authentication and resource-scoped RBAC.
+// @BasePath /v1
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Enter "Bearer" followed by a space and a valid JWT.
 package main
 
 import (

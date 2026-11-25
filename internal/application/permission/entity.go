@@ -7,10 +7,10 @@ import (
 )
 
 type UserPermission struct {
-	ID         uuid.UUID `gorm:"primaryKey;type:uuid;default:gen_random_uuid()" json:"id"`
-	UserID     uuid.UUID `gorm:"type:uuid;not null"`
+	ID         uuid.UUID `gorm:"primaryKey;type:uuid;default:gen_random_uuid()" json:"id" swaggertype:"string" format:"uuid"`
+	UserID     uuid.UUID `gorm:"type:uuid;not null" swaggertype:"string" format:"uuid"`
 	Permission Permission
-	ProjectID  *uuid.UUID `gorm:"type:uuid" json:"projectId"`
+	ProjectID  *uuid.UUID `gorm:"type:uuid" json:"projectId" swaggertype:"string" format:"uuid"`
 	CreatedAt  time.Time
 }
 

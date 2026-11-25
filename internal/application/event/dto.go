@@ -9,15 +9,15 @@ import (
 type CreateEventInput struct {
 	Name      string     `json:"name" validate:"required,min=2"`
 	Type      Type       `json:"type" validate:"required,min=2"`
-	StartDate date.Date  `json:"startDate" validate:"required"`
-	EndDate   date.Date  `json:"endDate" validate:"required"`
-	UserID    *uuid.UUID `json:"userId"`
+	StartDate date.Date  `json:"startDate" validate:"required" swaggertype:"string" format:"date"`
+	EndDate   date.Date  `json:"endDate" validate:"required" swaggertype:"string" format:"date"`
+	UserID    *uuid.UUID `json:"userId" swaggertype:"string" format:"uuid"`
 }
 
 type UpdateEventInput struct {
 	Name      *string    `json:"name" validate:"omitempty,min=2"`
-	StartDate *date.Date `json:"startDate"`
-	EndDate   *date.Date `json:"endDate"`
+	StartDate *date.Date `json:"startDate" swaggertype:"string" format:"date"`
+	EndDate   *date.Date `json:"endDate" swaggertype:"string" format:"date"`
 }
 
 type ListEventsInput struct {

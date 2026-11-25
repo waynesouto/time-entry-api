@@ -12,7 +12,7 @@ type SetUserPermissionsInput struct {
 
 type Grant struct {
 	Permission Permission `json:"permission" validate:"required"`
-	ProjectID  *uuid.UUID `json:"projectId"`
+	ProjectID  *uuid.UUID `json:"projectId" swaggertype:"string" format:"uuid"`
 }
 
 func (g Grant) Validate() error {

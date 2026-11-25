@@ -1,0 +1,1407 @@
+basePath: /v1
+definitions:
+  auth.LoginUserInput:
+    properties:
+      email:
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  auth.LoginUserResult:
+    properties:
+      accessToken:
+        type: string
+    type: object
+  auth.RegisterUserInput:
+    properties:
+      email:
+        type: string
+      name:
+        minLength: 2
+        type: string
+      password:
+        minLength: 6
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  auth.RegisterUserResult:
+    properties:
+      accessToken:
+        type: string
+    type: object
+  clock.CreateTimeEntryInput:
+    properties:
+      minutes:
+        maximum: 1440
+        minimum: 1
+        type: integer
+      note:
+        type: string
+      workDate:
+        format: date
+        type: string
+    required:
+    - minutes
+    - workDate
+    type: object
+  clock.TimeEntry:
+    properties:
+      createdAt:
+        type: string
+      id:
+        format: uuid
+        type: string
+      minutes:
+        type: integer
+      note:
+        type: string
+      projectId:
+        format: uuid
+        type: string
+      updatedAt:
+        type: string
+      userId:
+        format: uuid
+        type: string
+      workDate:
+        format: date
+        type: string
+    type: object
+  dto.Pagination:
+    properties:
+      currentPage:
+        type: integer
+      pageSize:
+        type: integer
+      totalCount:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  event.CreateEventInput:
+    properties:
+      endDate:
+        format: date
+        type: string
+      name:
+        minLength: 2
+        type: string
+      startDate:
+        format: date
+        type: string
+      type:
+        allOf:
+        - $ref: '#/definitions/event.Type'
+        minLength: 2
+      userId:
+        format: uuid
+        type: string
+    required:
+    - endDate
+    - name
+    - startDate
+    - type
+    type: object
+  event.Event:
+    properties:
+      createdAt:
+        type: string
+      endDate:
+        format: date
+        type: string
+      id:
+        format: uuid
+        type: string
+      name:
+        type: string
+      startDate:
+        format: date
+        type: string
+      type:
+        $ref: '#/definitions/event.Type'
+      updatedAt:
+        type: string
+      userId:
+        format: uuid
+        type: string
+    type: object
+  event.Type:
+    enum:
+    - NATIONAL_HOLIDAY
+    - MUNICIPAL_HOLIDAY
+    - VACATION
+    type: string
+    x-enum-varnames:
+    - NationalHoliday
+    - MunicipalHoliday
+    - Vacation
+  event.UpdateEventInput:
+    properties:
+      endDate:
+        format: date
+        type: string
+      name:
+        minLength: 2
+        type: string
+      startDate:
+        format: date
+        type: string
+    type: object
+  http.MeResponse:
+    properties:
+      createdAt:
+        type: string
+      dailyMinutes:
+        type: integer
+      email:
+        type: string
+      id:
+        format: uuid
+        type: string
+      name:
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/permission.UserPermission'
+        type: array
+      updatedAt:
+        type: string
+    type: object
+  http.SwaggerEventPage:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/event.Event'
+        type: array
+      pagination:
+        $ref: '#/definitions/dto.Pagination'
+    type: object
+  http.SwaggerProjectPage:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/project.Project'
+        type: array
+      pagination:
+        $ref: '#/definitions/dto.Pagination'
+    type: object
+  http.SwaggerUserPage:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/user.User'
+        type: array
+      pagination:
+        $ref: '#/definitions/dto.Pagination'
+    type: object
+  httpresponse.Envelope:
+    properties:
+      body: {}
+      process:
+        type: string
+    type: object
+  permission.Grant:
+    properties:
+      permission:
+        $ref: '#/definitions/permission.Permission'
+      projectId:
+        format: uuid
+        type: string
+    required:
+    - permission
+    type: object
+  permission.Permission:
+    enum:
+    - user.create
+    - user.read
+    - user.delete
+    - permission.manage
+    - project.create
+    - project.read
+    - project.delete
+    - project.clock
+    - event.create
+    - event.read
+    - event.delete
+    type: string
+    x-enum-varnames:
+    - UserCreate
+    - UserRead
+    - UserDelete
+    - Manage
+    - ProjectCreate
+    - ProjectRead
+    - ProjectDelete
+    - ProjectClock
+    - EventCreate
+    - EventRead
+    - EventDelete
+  permission.SetUserPermissionsInput:
+    properties:
+      permissions:
+        items:
+          $ref: '#/definitions/permission.Grant'
+        type: array
+    required:
+    - permissions
+    type: object
+  permission.UserPermission:
+    properties:
+      createdAt:
+        type: string
+      id:
+        format: uuid
+        type: string
+      permission:
+        $ref: '#/definitions/permission.Permission'
+      projectId:
+        format: uuid
+        type: string
+      userID:
+        format: uuid
+        type: string
+    type: object
+  project.CreateProjectInput:
+    properties:
+      name:
+        minLength: 2
+        type: string
+    required:
+    - name
+    type: object
+  project.Project:
+    properties:
+      createdAt:
+        type: string
+      id:
+        format: uuid
+        type: string
+      isActive:
+        type: boolean
+      name:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  project.UpdateProjectInput:
+    properties:
+      isActive:
+        type: boolean
+      name:
+        minLength: 2
+        type: string
+    type: object
+  user.CreateUserInput:
+    properties:
+      email:
+        type: string
+      name:
+        minLength: 2
+        type: string
+    required:
+    - email
+    - name
+    type: object
+  user.UpdateUserInput:
+    properties:
+      dailyMinutes:
+        minimum: 1
+        type: integer
+      name:
+        minLength: 2
+        type: string
+    type: object
+  user.User:
+    properties:
+      createdAt:
+        type: string
+      dailyMinutes:
+        type: integer
+      email:
+        type: string
+      id:
+        format: uuid
+        type: string
+      name:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: REST API for project-based time tracking with JWT authentication and
+    resource-scoped RBAC.
+  title: Time Entry API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login credentials
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/auth.LoginUserInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/auth.LoginUserResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      summary: Log in
+      tags:
+      - Authentication
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Creates a user and returns an access token. No permissions are
+        assigned automatically.
+      parameters:
+      - description: User registration data
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/auth.RegisterUserInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/auth.RegisterUserResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      summary: Register a user
+      tags:
+      - Authentication
+  /events:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      - description: Filter by event name
+        in: query
+        name: name
+        type: string
+      - description: Filter by event type
+        enum:
+        - NATIONAL_HOLIDAY
+        - MUNICIPAL_HOLIDAY
+        - VACATION
+        in: query
+        name: type
+        type: string
+      - description: Filter by start date
+        format: date
+        in: query
+        name: startDate
+        type: string
+      - description: Filter by end date
+        format: date
+        in: query
+        name: endDate
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/http.SwaggerEventPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List calendar events
+      tags:
+      - Events
+    post:
+      consumes:
+      - application/json
+      description: Requires the global event.create permission. VACATION requires
+        userId; holiday event types do not allow it.
+      parameters:
+      - description: Event data
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/event.CreateEventInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/event.Event'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create a calendar event
+      tags:
+      - Events
+  /events/{id}:
+    delete:
+      description: Requires the global event.delete permission.
+      parameters:
+      - description: Event ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Event deleted
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete an event
+      tags:
+      - Events
+    get:
+      parameters:
+      - description: Event ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/event.Event'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get an event by ID
+      tags:
+      - Events
+    patch:
+      consumes:
+      - application/json
+      description: Requires the global event.create permission in the current implementation.
+      parameters:
+      - description: Event ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to update
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/event.UpdateEventInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/event.Event'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update an event
+      tags:
+      - Events
+  /projects:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      - description: Filter by project name
+        in: query
+        name: name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/http.SwaggerProjectPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List projects
+      tags:
+      - Projects
+    post:
+      consumes:
+      - application/json
+      description: Requires the global project.create permission.
+      parameters:
+      - description: Project data
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/project.CreateProjectInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/project.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create a project
+      tags:
+      - Projects
+  /projects/{id}:
+    delete:
+      description: Requires the global project.delete permission.
+      parameters:
+      - description: Project ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Project deleted
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a project
+      tags:
+      - Projects
+    get:
+      parameters:
+      - description: Project ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/project.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get a project by ID
+      tags:
+      - Projects
+    patch:
+      consumes:
+      - application/json
+      description: Requires the global project.create permission in the current implementation.
+      parameters:
+      - description: Project ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Fields to update
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/project.UpdateProjectInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/project.Project'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update a project
+      tags:
+      - Projects
+  /projects/{projectId}/time-entries:
+    post:
+      consumes:
+      - application/json
+      description: Requires the project.clock permission for the specified project.
+        A note is required when the user's daily total exceeds dailyMinutes.
+      parameters:
+      - description: Project ID
+        format: uuid
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: Time entry data
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/clock.CreateTimeEntryInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/clock.TimeEntry'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create a time entry for a project
+      tags:
+      - Time entries
+  /projects/my:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  items:
+                    $ref: '#/definitions/project.Project'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List active projects available to the authenticated user for time entry
+      tags:
+      - Projects
+  /time-entries:
+    get:
+      description: The difference between from and to must not exceed 31 days.
+      parameters:
+      - description: First work date, inclusive
+        format: date
+        in: query
+        name: from
+        required: true
+        type: string
+      - description: Last work date, inclusive
+        format: date
+        in: query
+        name: to
+        required: true
+        type: string
+      - description: Filter by project ID
+        format: uuid
+        in: query
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  items:
+                    $ref: '#/definitions/clock.TimeEntry'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List the authenticated user's time entries
+      tags:
+      - Time entries
+  /users:
+    get:
+      parameters:
+      - description: Page number
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - description: Page size
+        in: query
+        maximum: 100
+        minimum: 1
+        name: size
+        type: integer
+      - description: Filter by name
+        in: query
+        name: name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/http.SwaggerUserPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: List users
+      tags:
+      - Users
+    post:
+      consumes:
+      - application/json
+      description: Requires the global user.create permission.
+      parameters:
+      - description: User data
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/user.CreateUserInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/user.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Create a user
+      tags:
+      - Users
+  /users/{id}:
+    delete:
+      description: Requires the global user.delete permission.
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: User deleted
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete a user
+      tags:
+      - Users
+    get:
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/user.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get a user by ID
+      tags:
+      - Users
+  /users/{id}/permissions:
+    put:
+      consumes:
+      - application/json
+      description: Requires the global permission.manage permission. Resource-scoped
+        grants must reference an existing project.
+      parameters:
+      - description: Target user ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Replacement permission grants
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/permission.SetUserPermissionsInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  items:
+                    $ref: '#/definitions/permission.Grant'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Replace a user's permission grants
+      tags:
+      - Users
+  /users/me:
+    delete:
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: User deleted
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete the authenticated user
+      tags:
+      - Users
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/http.MeResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get the authenticated user's profile and permission grants
+      tags:
+      - Users
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Fields to update
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/user.UpdateUserInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpresponse.Envelope'
+            - properties:
+                body:
+                  $ref: '#/definitions/user.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Update the authenticated user's profile
+      tags:
+      - Users
+securityDefinitions:
+  BearerAuth:
+    description: Enter "Bearer" followed by a space and a valid JWT.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

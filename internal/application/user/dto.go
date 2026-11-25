@@ -9,7 +9,7 @@ type CreateUserInput struct {
 
 type UpdateUserInput struct {
 	Name         *string `json:"name" validate:"omitempty,min=2"`
-	DailyMinutes *int    `json:"dailyMinutes" validate:"min=1"`
+	DailyMinutes *int    `json:"dailyMinutes" validate:"omitempty,min=1"`
 }
 
 type ListUsersInput struct {

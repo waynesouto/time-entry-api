@@ -22,6 +22,8 @@ bin/
 # Swagger documentation files generated automatically.
 docs/*.json
 docs/*.yaml
+!docs/swagger.json
+!docs/swagger.yaml
 
 # Go workspace file
 go.work

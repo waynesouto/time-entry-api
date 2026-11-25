@@ -17,14 +17,27 @@ func NewAuthHandler(service auth.Service) *AuthHandler {
 	return &AuthHandler{service: service}
 }
 
-func (h *AuthHandler) RegisterRoutes(r *gin.RouterGroup) {
-	g := r.Group("/auth")
+func (h *AuthHandler) RegisterRoutes(r *gin.RouterGroup, rateLimit gin.HandlerFunc) {
+	g := r.Group("/auth", rateLimit)
 	{
 		g.POST("/register", h.Register)
 		g.POST("/login", h.Login)
 	}
 }
 
+// Register godoc
+// @Summary Register a user
+// @Description Creates a user and returns an access token. No permissions are assigned automatically.
+// @Tags Authentication
+// @Accept json
+// @Produce json
+// @Param input body auth.RegisterUserInput true "User registration data"
+// @Success 201 {object} httpresponse.Envelope{body=auth.RegisterUserResult}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 409 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Failure 429 {object} httpresponse.Envelope
+// @Router /auth/register [post]
 func (h *AuthHandler) Register(ctx *gin.Context) {
 	var input auth.RegisterUserInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -40,6 +53,18 @@ func (h *AuthHandler) Register(ctx *gin.Context) {
 	httpresponse.Success(ctx, http.StatusCreated, t)
 }
 
+// Login godoc
+// @Summary Log in
+// @Tags Authentication
+// @Accept json
+// @Produce json
+// @Param input body auth.LoginUserInput true "Login credentials"
+// @Success 200 {object} httpresponse.Envelope{body=auth.LoginUserResult}
+// @Failure 400 {object} httpresponse.Envelope
+// @Failure 401 {object} httpresponse.Envelope
+// @Failure 500 {object} httpresponse.Envelope
+// @Failure 429 {object} httpresponse.Envelope
+// @Router /auth/login [post]
 func (h *AuthHandler) Login(ctx *gin.Context) {
 	var input auth.LoginUserInput
 	if err := ctx.ShouldBindJSON(&input); err != nil {
