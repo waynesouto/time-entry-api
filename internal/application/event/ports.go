@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/shared/date"
-	"github.com/waynesouto/chronos/internal/shared/dto"
+	"github.com/waynesouto/time-entry-api/internal/shared/date"
+	"github.com/waynesouto/time-entry-api/internal/shared/dto"
 )
 
 type Repository interface {

@@ -4,7 +4,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/waynesouto/chronos/internal/shared/validation"
+	"github.com/waynesouto/time-entry-api/internal/shared/validation"
 )
 
 type Config struct {

@@ -6,9 +6,9 @@ import (
 	"log"
 
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/application/event"
-	"github.com/waynesouto/chronos/internal/shared/date"
-	"github.com/waynesouto/chronos/internal/shared/dto"
+	"github.com/waynesouto/time-entry-api/internal/application/event"
+	"github.com/waynesouto/time-entry-api/internal/shared/date"
+	"github.com/waynesouto/time-entry-api/internal/shared/dto"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

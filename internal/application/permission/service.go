@@ -5,9 +5,9 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/application/user"
-	"github.com/waynesouto/chronos/internal/shared/apperror"
-	"github.com/waynesouto/chronos/internal/shared/validation"
+	"github.com/waynesouto/time-entry-api/internal/application/user"
+	"github.com/waynesouto/time-entry-api/internal/shared/apperror"
+	"github.com/waynesouto/time-entry-api/internal/shared/validation"
 )
 
 type projectLookup interface {

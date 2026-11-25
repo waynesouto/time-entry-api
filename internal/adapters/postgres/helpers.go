@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/waynesouto/chronos/internal/shared/dto"
+	"github.com/waynesouto/time-entry-api/internal/shared/dto"
 	"gorm.io/gorm"
 )
 

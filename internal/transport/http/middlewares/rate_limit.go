@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/waynesouto/chronos/internal/shared/apperror"
-	"github.com/waynesouto/chronos/internal/shared/httpresponse"
+	"github.com/waynesouto/time-entry-api/internal/shared/apperror"
+	"github.com/waynesouto/time-entry-api/internal/shared/httpresponse"
 	"golang.org/x/time/rate"
 )
 

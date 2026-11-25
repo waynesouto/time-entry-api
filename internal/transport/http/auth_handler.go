@@ -4,9 +4,9 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/waynesouto/chronos/internal/application/auth"
-	"github.com/waynesouto/chronos/internal/shared/apperror"
-	"github.com/waynesouto/chronos/internal/shared/httpresponse"
+	"github.com/waynesouto/time-entry-api/internal/application/auth"
+	"github.com/waynesouto/time-entry-api/internal/shared/apperror"
+	"github.com/waynesouto/time-entry-api/internal/shared/httpresponse"
 )
 
 type AuthHandler struct {

@@ -4,11 +4,11 @@ import (
 	"log"
 
 	"github.com/joho/godotenv"
-	"github.com/waynesouto/chronos/internal/bootstrap"
-	"github.com/waynesouto/chronos/internal/config"
-	"github.com/waynesouto/chronos/internal/httpserver"
-	"github.com/waynesouto/chronos/internal/platform/database"
-	httptransport "github.com/waynesouto/chronos/internal/transport/http"
+	"github.com/waynesouto/time-entry-api/internal/bootstrap"
+	"github.com/waynesouto/time-entry-api/internal/config"
+	"github.com/waynesouto/time-entry-api/internal/httpserver"
+	"github.com/waynesouto/time-entry-api/internal/platform/database"
+	httptransport "github.com/waynesouto/time-entry-api/internal/transport/http"
 )
 
 func main() {

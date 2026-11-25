@@ -1,4 +1,4 @@
-module github.com/waynesouto/chronos
+module github.com/waynesouto/time-entry-api
 
 go 1.27.1
 

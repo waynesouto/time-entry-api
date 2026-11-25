@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/waynesouto/chronos/internal/shared/apperror"
+	"github.com/waynesouto/time-entry-api/internal/shared/apperror"
 )
 
 func RequestLogger() gin.HandlerFunc {

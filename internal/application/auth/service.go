@@ -7,9 +7,9 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/application/user"
-	"github.com/waynesouto/chronos/internal/shared/apperror"
-	"github.com/waynesouto/chronos/internal/shared/validation"
+	"github.com/waynesouto/time-entry-api/internal/application/user"
+	"github.com/waynesouto/time-entry-api/internal/shared/apperror"
+	"github.com/waynesouto/time-entry-api/internal/shared/validation"
 	"golang.org/x/crypto/bcrypt"
 )
 

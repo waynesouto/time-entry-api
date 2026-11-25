@@ -1,6 +1,6 @@
 package user
 
-import "github.com/waynesouto/chronos/internal/shared/dto"
+import "github.com/waynesouto/time-entry-api/internal/shared/dto"
 
 type CreateUserInput struct {
 	Name  string `json:"name" validate:"required,min=2"`

@@ -3,14 +3,14 @@ package bootstrap
 import (
 	"time"
 
-	postgresAdapter "github.com/waynesouto/chronos/internal/adapters/postgres"
-	"github.com/waynesouto/chronos/internal/application/auth"
-	"github.com/waynesouto/chronos/internal/application/clock"
-	"github.com/waynesouto/chronos/internal/application/event"
-	"github.com/waynesouto/chronos/internal/application/permission"
-	"github.com/waynesouto/chronos/internal/application/project"
-	"github.com/waynesouto/chronos/internal/application/user"
-	"github.com/waynesouto/chronos/internal/config"
+	postgresAdapter "github.com/waynesouto/time-entry-api/internal/adapters/postgres"
+	"github.com/waynesouto/time-entry-api/internal/application/auth"
+	"github.com/waynesouto/time-entry-api/internal/application/clock"
+	"github.com/waynesouto/time-entry-api/internal/application/event"
+	"github.com/waynesouto/time-entry-api/internal/application/permission"
+	"github.com/waynesouto/time-entry-api/internal/application/project"
+	"github.com/waynesouto/time-entry-api/internal/application/user"
+	"github.com/waynesouto/time-entry-api/internal/config"
 	"gorm.io/gorm"
 )
 

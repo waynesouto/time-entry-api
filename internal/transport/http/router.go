@@ -2,11 +2,11 @@ package http
 
 import (
 	"github.com/gin-gonic/gin"
-	"github.com/waynesouto/chronos/internal/bootstrap"
-	"github.com/waynesouto/chronos/internal/config"
-	"github.com/waynesouto/chronos/internal/shared/apperror"
-	"github.com/waynesouto/chronos/internal/shared/httpresponse"
-	"github.com/waynesouto/chronos/internal/transport/http/middlewares"
+	"github.com/waynesouto/time-entry-api/internal/bootstrap"
+	"github.com/waynesouto/time-entry-api/internal/config"
+	"github.com/waynesouto/time-entry-api/internal/shared/apperror"
+	"github.com/waynesouto/time-entry-api/internal/shared/httpresponse"
+	"github.com/waynesouto/time-entry-api/internal/transport/http/middlewares"
 )
 
 func NewRouter(app *bootstrap.App, cfg config.Config) *gin.Engine {

@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/application/permission"
+	"github.com/waynesouto/time-entry-api/internal/application/permission"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

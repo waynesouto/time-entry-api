@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/waynesouto/chronos/internal/shared/date"
+	"github.com/waynesouto/time-entry-api/internal/shared/date"
 )
 
 type TimeEntry struct {
