@@ -1,4 +1,4 @@
-# Time Entry API
+# ⏰ Time Entry API
 
 REST API for project-based time tracking, built with Go, PostgreSQL, and Gin. The codebase emphasizes separation of concerns and resource-scoped RBAC authorization.
 
